@@ -10,6 +10,7 @@ This file is the single entry point for people and agents (Codex reads `AGENTS.m
 - **"Run the companion page"**: `md companion`, then Chrome or Edge.
 - **"Run the PC app" / "the display says Needs the PC app"**: `md app` (Windows; tray icon, no window; close the companion page first, only one can hold the port). How to run and what was checked: plan M03c in `docs/PLAN.md`.
 - **"Will the display holder fit the stand-side piece?" / the joint MI-1**: `cad/interface/README.md` (one shared definition, reference rail STEP, test coupons). Every stand-side piece must pass `md mi1 check PART.step` (exported in the MI-1 frame) before it is printed; commit `cad/checks/mi1_check_*.json` with the part.
+- **"Set up Eino's agent"**: paste `docs/AGENT_PROMPT_EINO.md` into it.
 - **"Fit the clamp on Eino's arm"**: plan M06 "Steps" in `docs/PLAN.md`, drawings in `cad/drawings/`.
 
 ## Who is who
