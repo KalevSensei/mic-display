@@ -9,6 +9,7 @@ This file is the single entry point for people and agents (Codex reads `AGENTS.m
 - **"Flash the display"**: plan M03 in `docs/PLAN.md`; `md fw-flash`.
 - **"Run the companion page"**: `md companion`, then Chrome or Edge.
 - **"Run the PC app" / "the display says Needs the PC app"**: `md app` (Windows; tray icon, no window; close the companion page first, only one can hold the port). How to run and what was checked: plan M03c in `docs/PLAN.md`.
+- **"Will the display holder fit the stand-side piece?" / the joint MI-1**: `cad/interface/README.md` (one shared definition, reference rail STEP, test coupons). Every stand-side piece must pass `md mi1 check PART.step` (exported in the MI-1 frame) before it is printed; commit `cad/checks/mi1_check_*.json` with the part.
 - **"Fit the clamp on Eino's arm"**: plan M06 "Steps" in `docs/PLAN.md`, drawings in `cad/drawings/`.
 
 ## Who is who
@@ -60,6 +61,7 @@ Every task after that is one command (`scripts\md.ps1 <cmd>` on Windows, `script
 | Command | Does |
 |---|---|
 | `doctor` | checks every tool, version and the hooks; says what is missing or stale |
+| `mi1` / `mi1 check PART.step` | MI-1 joint kit to `cad/interface/` / proves a stand-side part fits D03 |
 | `cad` / `arm` / `drawing` / `render` | display unit + desk foot / Eino's clamp + fit checks / A10–A12 drawing PDF / renders |
 | `slice OUT.bgcode IN.stl ...` | slices with the committed MK4S HF0.4 PETG profile |
 | `profile` | regenerates the flattened profile from PrusaSlicer's bundle |

@@ -1,0 +1,40 @@
+{
+  "frame": "display frame: origin screen centre, X right, Y up (USB-C at -Y), Z towards the viewer; mm",
+  "back_face_z": -15.9,
+  "channel_female_on_D03": {
+    "width_at_floor": 20.0,
+    "width_at_back_face": 16.536,
+    "depth": 3.0,
+    "flank_angle_to_face_deg": 60.0,
+    "open_end_y": -27.5,
+    "stop_y": 16.0,
+    "detent_groove": {
+      "centre_y": 8.0,
+      "radius": 1.5,
+      "depth_into_floor": 0.4
+    }
+  },
+  "rail_male_on_stand_piece": {
+    "height": 2.75,
+    "length": 30.0,
+    "width_at_root": 16.074,
+    "width_at_top": 19.249,
+    "clearance_normal_to_flanks": 0.2,
+    "top_end_y_when_home": 16.0,
+    "bottom_end_y_when_home": -14.0,
+    "snap_tongue": {
+      "width": 8.0,
+      "thickness": 1.4,
+      "from_top": 5.0,
+      "to_top": 17.0,
+      "slot": 0.8
+    },
+    "snap_bump": {
+      "height": 1.2,
+      "radius": 1.5,
+      "centre_from_top": 8.0
+    }
+  },
+  "slide": "display slides DOWN (towards -Y) onto the rail until the rail top meets the channel stop; lifts off upwards",
+  "source": "cad/source/md_model.py (MI dict, rail_local, mi1_female_cut); never change once printed"
+}

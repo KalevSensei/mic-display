@@ -319,6 +319,7 @@ COMMANDS = {
     "cad": lambda a: py_script("cad/source/md_model.py", *a),
     "arm": lambda a: py_script("cad/source/md_arm_adapter.py", *a),
     "drawing": lambda a: py_script("cad/source/md_arm_drawing.py", *a),
+    "mi1": lambda a: py_script("cad/source/md_mi1_kit.py", *a),
     "render": lambda a: py_script("cad/source/md_render.py", *a),
     "slice": cmd_slice,
     "profile": cmd_profile,

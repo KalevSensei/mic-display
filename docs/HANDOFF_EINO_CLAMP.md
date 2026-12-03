@@ -8,14 +8,14 @@ The piece that attaches to your mic arm: **A10 clamp saddle, A11 pressure pad, A
 **Not yours to change:** the display holder **D03** (`cad/source/md_display_b.py`, Kalev's side). It is a printed cup the round screen snaps into while it stays in Waveshare's own case (the glass is glued to that case, so the case cannot come apart). It replaces the old D01/D02 holder, which did not fit.
 
 ## The one thing your piece must keep: the slide-on joint (MI-1)
-D03 has the female half of the joint on its back. Your piece needs the male rail, exactly as A12 has it today. Easiest: copy the rail face straight from `cad/print/A12_PETG_arm_MI1_tilt_block.step`.
+D03 has the female half of the joint on its back. Your piece needs the male rail. **Everything about the joint is in `cad/interface/README.md`**: open `cad/interface/MI1_male_rail_reference.step` in SolidWorks, build your clamp onto it without moving it, save as STEP and run `md mi1 check <your.step>`. ALL PASS means the printed D03 will slide on and click. Commit the check result with your part.
 
 | MI-1 (fixed, never changes) | Value |
 |---|---|
 | Dovetail channel on D03 | 20.00 mm wide at its floor, 16.54 mm at the face, 3.00 mm deep, flanks 60° |
 | Your rail | 0.20 mm smaller than the channel on each flank |
 | Direction | the display slides **down** onto the rail; the rail's top end is the stop |
-| Snap | D03's flexible tongue has a 1.2 mm bump that clicks into a 0.4 mm groove across the channel floor; nothing needed on the rail for it |
+| Snap | the **rail** carries a flexible tongue with a 1.2 mm bump that clicks into a 0.4 mm groove across D03's channel floor; it is already in the reference rail STEP |
 
 Source of truth for these numbers: `mi1_female_cut()` and the rail code in `cad/source/md_model.py` (D03 and A00 desk foot use them).
 
