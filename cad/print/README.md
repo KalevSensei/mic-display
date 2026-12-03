@@ -2,6 +2,9 @@
 
 Everything printed for the mic display is in this folder. All parts are **PETG**, no supports, already laid flat in the right orientation. Totals: 5 parts, 54.9 g, 1 h 55 min on one plate.
 
+## JHC printer 2 is an MK3S 0.4 since 2026-12-03
+Printer 2 changed from the MK4S HF0.4 to a Prusa MK3S with a regular 0.4 nozzle. The `*_MK4S_HF04_*.bgcode` files no longer run on it. Use `D03_display_back_waveshare_case_MK3S_04_PETG.gcode` (1 h 03 min, 11.1 g) and Eino's `MD_plate_A20_A21_A22_0.4n_0.2mm_PETG_MK3S_4h19m.gcode` (4 h 19 min, 46 g). To slice for the MK3S: `prusa-slicer-console --export-gcode --load cad/slicing/mk3s_04_petg_SPEED.ini --output OUT.gcode IN.stl` (profile flattened from PrusaSlicer 2.9.7's "Original Prusa i3 MK3S & MK3S+" / "0.20mm SPEED @MK3" / "Prusament PETG").
+
 ## Print now (2026-11-19): D03 only
 The board came in Waveshare's case with the glass fixed to the case's front ring, so the case stays whole and **D03** replaces D01 + D02 (plan M05, "M05 D03"). The clamp parts A10, A11, A12 already printed are fine (MI-1 never changed).
 
