@@ -19,6 +19,8 @@ D03 has the female half of the joint on its back. Your piece needs the male rail
 
 Source of truth for these numbers: `mi1_female_cut()` and the rail code in `cad/source/md_model.py` (D03 and A00 desk foot use them).
 
+**Rail direction = display direction:** the rail's top end is the top of the screen, USB-C points the other way. Keep the open end down or sideways so the display's weight holds it on; if it is not vertical, log the angle and Kalev turns the screen picture in the firmware. Details: `cad/interface/README.md` > Where Eino puts it.
+
 ## The display you are holding
 | | Value |
 |---|---|

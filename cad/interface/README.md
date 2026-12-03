@@ -42,3 +42,10 @@ D03 cuts its channel with `md_model.mi1_female_cut()` at Z = -15.90; any future 
 ## Physical proof
 - The printed A12 from the first clamp carries this exact rail: slide the printed D03 onto it. That is the first real check of D03's channel.
 - For a new stand-side piece, print `MI1_test_coupon_female.stl` first (10 min) and slide your piece's rail into it before printing anything big.
+
+## Where Eino puts it, and which way is up
+- Eino chooses where the display sits and how the stand-side piece attaches (2026-12-03, Kalev: "he changing completely where he gonna put the display, like redesign location and atatcher to mic stand. i think he doesnt change display holder tho"). D03 stays as it is.
+- The rail's direction sets the display's direction: the rail's top end (the stop, Y = 16.00) is the top of the screen, and the USB-C port points the other way (towards the rail's open end). Mount the rail at whatever angle suits the new spot.
+- Keep the rail's open end pointing down, or at least sideways: then the display's weight pushes it onto the stop. Upside down, only the snap holds it.
+- If the rail is not vertical (USB-C not pointing down), write the angle in `docs/LOG.md`; the screen picture and touch get turned in the firmware to match (any angle works, the screen is round).
+
