@@ -41,3 +41,16 @@ Set up by hand instead: Windows `powershell -ExecutionPolicy Bypass -File script
 
 ## Licence and authorship
 Public so course staff can read it and check who wrote what and when; the git history (every commit dated and signed by its author's GitHub account) is the record. Not open source: all rights reserved, see `LICENSE`. Third-party pieces and their licences: `NOTICE.md`.
+
+### Where the software is
+| What | Source |
+|---|---|
+| Display firmware (ESP32-S3, C++/Arduino): needle dial, 8 faces, touch, settings app, serial protocol | `firmware/mic_display/` (`mic_display.ino`, `ui.h`, `fonts.h`) |
+| Windows PC app (Python): reads the mic, sends levels, makes the PC settings live | `pcapp/` |
+| Companion web page (HTML/JS, Web Serial) | `companion/index.html` |
+| Tools: font builder, preview renderer, mic feeder | `firmware/tools/` |
+| CAD as code (CadQuery, Python): display holder, clamp, joint kit, fit checks | `cad/source/` |
+| Build and setup scripts | `scripts/`, `env/` |
+
+Every change, with its date and author, is in the commit history (https://github.com/KalevSensei/mic-display/commits/main) and in `docs/LOG.md`.
+
