@@ -27,10 +27,12 @@ Version 1 had only the `S` line. It is unchanged, so a version-1 page still driv
 | `P,<mute>,<vol>,<index>,<count>,<name1>,…` | The PC's microphone side. `mute`: 1 muted, 0 live. `vol`: Windows input volume 0–100. `index`: which of the listed inputs is in use (0-based). `count`: how many names follow (up to 8, each up to 31 characters). | on connect, every 2 s, and right after any change |
 | `O,<mute>,<vol>,<index>,<count>,<name1>,…` | The PC's sound output, same fields: output mute, Windows master volume 0–100, which output device (speakers, headphones) plays. | same as `P` (PC app only) |
 
-A setting on the display is live only while its field arrived in the last 6 s and is not `-`. Otherwise it is
+Since 0.4.0 the board uses `P` only for the face: `mute` = 1 shows "Muted". The rest of `P` and all of `O` fed the
+settings app of firmware 0.3.x, which is gone (one face, no touch menu); the PC sides still send them. In 0.3.x a
+setting on the display was live only while its field arrived in the last 6 s and was not `-`; otherwise it was
 greyed with the line "Needs the PC app". The companion page sends `P,-,-,<index>,<count>,<names>`: a browser
-cannot read or set Windows mute or volume, but it can choose which input it measures, so on the display
-**Input device** works with the page alone and the other five PC settings wait for the PC app. The page sends no
+cannot read or set Windows mute or volume, but it can choose which input it measures, so on a 0.3.x display
+**Input device** worked with the page alone and the other five PC settings waited for the PC app. The page sends no
 `O` line.
 
 The PC app sends all of it from Windows Core Audio: `P` and `O` carry the Windows default recording and playback
@@ -42,34 +44,35 @@ recording device (`L` per ITU-R BS.1770 at the device's own rate, the channels m
 
 ## Board to PC
 
-All board lines start with `C,`. Senders of the PC side act on the ones they can and ignore the rest; the board
-changes its own screen at once and takes the PC's next `P`/`O` line as confirmation (it ignores an older value in
-that field for 1.5 s, 3 s for a device change, so the screen does not flicker back).
+All board lines start with `C,`. Since firmware 0.4.0 the display has one face and no touch menu, so the board
+sends only `C,hello`, `C,face`, `C,authors` and `C,perf`. The other lines below came from the 0.3.x settings app;
+they stay documented, and the PC app still carries them out, so an older board or a test tool that sends them keeps
+working. (In 0.3.x the board changed its own screen at once and took the PC's next `P`/`O` line as confirmation.)
 
 | Line | Meaning | Sent | Companion page | PC app (MD-002) |
 |---|---|---|---|---|
 | `C,hello,<firmware>` | The board is here, firmware version (now `0.4.0`). | at start-up, when the `S` stream starts, every 5 s | answers with `H`, `P`, `T` | same, plus `O` |
 | `C,face,<id>` | The face on screen. Since 0.4.0 there is one face and the id is always `main` (0.3.x had eight faces and a frequency-band `F` line for one of them; both are gone). | with every hello | ignore (the page always draws the one face) | ignore |
 | `C,authors,<names>` | Who made the firmware: `Kalev Soininen & Eino Laakso` (new in 0.4.0). | once at start-up | ignore | ignore |
-| `C,peakhold,<s>` | The board's Peak hold setting: 0 (off: momentary peak), 1 or 3 s. | with every hello and on change | uses the same hold on its own preview | ignore |
-| `C,reset` | The user cleared peak and clip count on the display. | on the Reset tap | clears its own peak and clip count | ignore |
-| `C,mic,<index>` | Use input `<index>` from the last `P` list. | Input device ‹ › | switches the input it measures | sets the Windows default recording device (default and multimedia roles, and communications too unless the user had set a different communications device on purpose, as Windows' Sound panel does) and measures the new one |
-| `C,mute,<0/1>` | Mute or unmute the microphone. | Mic mute tap | not possible in a browser: no answer | Windows microphone mute |
-| `C,vol,<0-100>` | Windows input volume. | Input volume ring or − + (at most 10 per second while dragging, and the final value) | no answer | sets it |
-| `C,out,<index>` | Use output `<index>` from the last `O` list. | Output device ‹ › | no answer | sets the Windows default playback device (same roles as `C,mic`) |
-| `C,outvol,<0-100>` | Windows master volume. | PC volume ring or − + | no answer | sets it |
-| `C,outmute,<0/1>` | Mute or unmute the PC's sound. | Output mute tap | no answer | sets it |
-| `C,pc,<in mute>,<in vol>,<in index>,<in count>,<out mute>,<out vol>,<out index>,<out count>,<live>,<client>` | What the board holds for the six PC settings, i.e. what its settings screens show (new in 0.3.1): the `P`/`O` values it took (−1 = unknown), `live` = how many of the six settings are live (not greyed), `client` = the `H` name it shows under About (`-` when none in the last 6 s). For checking the link end to end. | with every hello and within 0.1 s of any change | ignore | logs it (`md app --console --debug`) |
+| `C,peakhold,<s>` (0.3.x settings app; not sent since 0.4.0) | The board's Peak hold setting: 0 (off: momentary peak), 1 or 3 s. | with every hello and on change | uses the same hold on its own preview | ignore |
+| `C,reset` (0.3.x settings app; not sent since 0.4.0) | The user cleared peak and clip count on the display. | on the Reset tap | clears its own peak and clip count | ignore |
+| `C,mic,<index>` (0.3.x settings app; not sent since 0.4.0) | Use input `<index>` from the last `P` list. | Input device ‹ › | switches the input it measures | sets the Windows default recording device (default and multimedia roles, and communications too unless the user had set a different communications device on purpose, as Windows' Sound panel does) and measures the new one |
+| `C,mute,<0/1>` (0.3.x settings app; not sent since 0.4.0) | Mute or unmute the microphone. | Mic mute tap | not possible in a browser: no answer | Windows microphone mute |
+| `C,vol,<0-100>` (0.3.x settings app; not sent since 0.4.0) | Windows input volume. | Input volume ring or − + (at most 10 per second while dragging, and the final value) | no answer | sets it |
+| `C,out,<index>` (0.3.x settings app; not sent since 0.4.0) | Use output `<index>` from the last `O` list. | Output device ‹ › | no answer | sets the Windows default playback device (same roles as `C,mic`) |
+| `C,outvol,<0-100>` (0.3.x settings app; not sent since 0.4.0) | Windows master volume. | PC volume ring or − + | no answer | sets it |
+| `C,outmute,<0/1>` (0.3.x settings app; not sent since 0.4.0) | Mute or unmute the PC's sound. | Output mute tap | no answer | sets it |
+| `C,pc,<in mute>,<in vol>,<in index>,<in count>,<out mute>,<out vol>,<out index>,<out count>,<live>,<client>` (0.3.x settings app; not sent since 0.4.0) | What the board holds for the six PC settings, i.e. what its settings screens show (new in 0.3.1): the `P`/`O` values it took (−1 = unknown), `live` = how many of the six settings are live (not greyed), `client` = the `H` name it shows under About (`-` when none in the last 6 s). For checking the link end to end. | with every hello and within 0.1 s of any change | ignore | logs it (`md app --console --debug`) |
 | `C,perf,<render_ms>,<push_ms>,<fps>,<rows>` | How fast the screen runs, averaged over the last 5 s (new in 0.3.0): `render_ms` = time core 1 spends easing and drawing one frame (all 8 screen bands, hashing included), `push_ms` = time core 0 spends sending one frame's changed rows over QSPI (both run at once, so a frame takes about the larger of the two), `fps` = frames drawn per second (up to 60 while something moves, 2 at rest), `rows` = screen rows sent per frame (of 466). Decimals with a point. `C,perf,-,-,0.0,0` when no frame was drawn (screen asleep). | every 5 s | shows it under Now > Display speed | ignore |
 
-Example, the PC app and a board after connecting (lines measured on Kalev's laptop 2026-11-19 with firmware 0.3.1; 0.4.0 differs only in the version and face id) (→ to the board, ← from it):
+Example, the PC app and a board with firmware 0.3.1, which still had the settings app (measured on Kalev's laptop 2026-11-19; a 0.4.0 board sends only the hello, face, authors and perf lines) (→ to the board, ← from it):
 ```
 → H,PC app,2
 → P,0,65,1,2,Camo,AMD Audio Device
 → O,0,70,0,1,Realtek(R) Audio
 → T,1795087920,120
-← C,hello,0.4.0
-← C,face,main
+← C,hello,0.3.1
+← C,face,talk
 ← C,peakhold,1
 ← C,pc,0,65,1,2,0,70,0,1,6,PC app       (all six PC settings live, About says "PC app")
 → S,-515,-454,0,0,48000,AMD Audio Device
@@ -79,10 +82,10 @@ Example, the PC app and a board after connecting (lines measured on Kalev's lapt
 ← C,pc,1,65,1,2,0,70,0,1,6,PC app
 ```
 
-Example, the page and a board after connecting:
+Example, the page and a 0.3.x board after connecting:
 ```
-← C,hello,0.4.0
-← C,face,main
+← C,hello,0.3.0
+← C,face,dial
 ← C,peakhold,1
 → H,Companion page,2
 → P,-,-,0,2,Yeti Stereo Microphone,Webcam C920
@@ -96,7 +99,7 @@ Example, the page and a board after connecting:
 
 ## Settings stored on the board
 
-Brightness (10–100 %, default 80), Orientation (USB-C left / down / right / up, default down), Screen sleep (never /
-5 / 15 / 30 min, default 15; wakes on touch or on sound above −55 dBFS) and Peak hold (off / 1 s / 3 s, default 1 s) are saved in the
-board's flash (NVS namespace `micdisp`) and survive unplugging. PC settings live on the PC; the board only shows
+Firmware 0.3.x saved Brightness, Screen sleep, Peak hold and the face shown in the board's flash (NVS namespace
+`micdisp`), set from its settings app. Since 0.4.0 there is no settings app: the display's options (orientation USB-C
+down, brightness, sleep, peak hold) are fixed in the firmware. PC settings live on the PC; the board only shows
 what the PC last reported.

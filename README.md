@@ -11,7 +11,7 @@
 
 ## Abstract
 
-People who record or stream at a desk cannot see, without opening Windows menus, whether their microphone is live, muted or too loud. We built a 1.75" round touch display that clips onto the microphone arm, right where the speaker is already looking, and shows the microphone's live state from data the PC already has: Live or Muted, the level as a coloured ring with a peak tick, the level in dB, short-term loudness in LUFS (ITU-R BS.1770), clips and the time. A settings app on the touch screen changes the PC's microphone mute, input and output devices and volumes. The system has three software parts (ESP32-S3 firmware, a Windows PC app and a browser companion page) joined by a plain-text serial protocol, and printed PETG parts designed as code: a snap-in holder for the display and a clamp for Eino's custom microphone arm, joined by a shared dovetail interface. Measured results: the display draws 51–59 frames per second after a redesign of the frame pipeline (from at most 25), settings tapped on the display reach Windows and are confirmed in 0.03–0.12 s, and the loudness meter reads −23.0 LUFS for a −20 dBFS 1 kHz tone, as the standard requires.
+People who record or stream at a desk cannot see, without opening Windows menus, whether their microphone is live, muted or too loud. We built a 1.75" round display that clips onto the microphone arm, right where the speaker is already looking, and shows the microphone's live state from data the PC already has: Live or Muted, the level as a coloured ring with a peak tick, the level in dB, short-term loudness in LUFS (ITU-R BS.1770), clips and the time. The display has one face and no menus; the PC app on Windows can also control the microphone mute, devices and volumes. The system has three software parts (ESP32-S3 firmware, a Windows PC app and a browser companion page) joined by a plain-text serial protocol, and printed PETG parts designed as code: a snap-in holder for the display and a clamp for Eino's custom microphone arm, joined by a shared dovetail interface. Measured results: the display draws 51–59 frames per second after a redesign of the frame pipeline (from at most 25), a mute or volume command sent to the PC app over the protocol reaches Windows and is confirmed back in 0.03–0.12 s, and the loudness meter reads −23.0 LUFS for a −20 dBFS 1 kHz tone, as the standard requires.
 
 ## System overview
 
@@ -23,14 +23,14 @@ flowchart LR
     page["Companion page (Chrome / Edge)<br/>Web Audio · Web Serial"]
   end
   pc -- "S, L, T, H, P, O lines<br/>115200 baud over USB" --> board
-  board -- "C lines: hello, taps,<br/>perf, settings" --> pc
+  board -- "C lines: hello,<br/>authors, perf" --> pc
   subgraph board["Display unit"]
-    fw["ESP32-S3 firmware<br/>band renderer · touch · settings"] --> amoled["466 × 466 round AMOLED + touch"]
+    fw["ESP32-S3 firmware<br/>band renderer · one face"] --> amoled["466 × 466 round AMOLED"]
   end
   board --- holder["D03 holder"] --- clamp["Clamp A20–A22 on the mic arm"]
 ```
 
-Either the PC app or the companion page measures the microphone and streams text lines to the board; only one of them holds the USB port at a time. The board draws the face, reads touch, and sends back what the user taps; the PC app carries those taps out in Windows. The full line-by-line protocol is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
+Either the PC app or the companion page measures the microphone and streams text lines to the board; only one of them holds the USB port at a time. The board draws the face and reports its speed; it has no menus. The PC app also accepts mute, volume and device commands over the same protocol and carries them out in Windows. The full line-by-line protocol is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Hardware
 
@@ -46,9 +46,9 @@ Print files and settings: [cad/print/README.md](cad/print/README.md). Dimensione
 
 ## Firmware architecture (`firmware/mic_display/`, C++ / Arduino, version 0.4.0)
 
-- **One face** (`ui.h`, `drawFace`): Live/Muted, the level ring (green to −18 dBFS, yellow to −6, red above) with a peak tick, the level in dB or "Quiet", short-term LUFS, clips, the time. A tap opens a settings app of twelve one-control screens.
+- **One face** (`ui.h`, `drawFace`): Live/Muted, the level ring (green to −18 dBFS, yellow to −6, red above) with a peak tick, the level in dB or "Quiet", short-term LUFS, clips, the time. Nothing else: no menus, and a tap does nothing (firmware 0.3.x had eight faces and a touch settings app; see [docs/ENGINEERING.md](docs/ENGINEERING.md) §11).
 - **Band renderer with row-hash diff push on two cores** (`mic_display.ino`, `drawFrame`, `pushTask`): the screen is drawn in 8 bands of 60 rows into two small buffers in internal RAM; each row is hashed and only changed rows are sent over QSPI; core 0 sends one band while core 1 draws the next. The board reports its own speed in a `C,perf` line.
-- **Logical-coordinate rotation** (`ui.h`, `blend`, `renderBand`, `toLogical`): drawing and touch use the user's "up"; each pixel is turned onto the panel in software, because the controller can only mirror. Settings > Orientation picks the mount direction.
+- **Logical-coordinate rotation** (`ui.h`, `blend`, `renderBand`, `toLogical`): drawing uses the user's "up"; each pixel is turned onto the panel in software, because the controller can only mirror. The mount direction (USB-C down, as D03 holds it) is one value in the firmware.
 - **Hardware-free UI code**: `ui.h` contains no Arduino calls, so the same file is compiled on the PC by `firmware/tools/previews.py` to render every screen into [docs/previews/settings/](docs/previews/settings/contact_sheet.png), pixel for pixel.
 
 ## PC app (`pcapp/`, Python, Windows)
@@ -67,7 +67,7 @@ The **companion page** (`companion/index.html`) does the measuring part in Chrom
 |---|---|
 | Display frame rate, before → after the pipeline redesign | at most 25 → 51–59 frames per second (measured on the board) |
 | Time per frame after the redesign | 16.6–16.9 ms drawing, 0.8–1.2 ms sending |
-| Setting tapped on the display → changed in Windows and confirmed on the board | 0.03–0.12 s |
+| Mute, volume or device command over the protocol → changed in Windows and confirmed on the board | 0.03–0.12 s |
 | Change made in Windows → shown on the board | 0.08–0.5 s |
 | Loudness calibration (1 kHz tone at −20 dBFS) | −23.0 LUFS at 48 kHz and 44.1 kHz |
 | PC app end-to-end checks | 22 of 22 pass |
@@ -101,7 +101,7 @@ Contributor rules, environment details and the current project state: [AGENTS.md
 
 | Path | Contents |
 |---|---|
-| `firmware/mic_display/` | display firmware: `mic_display.ino` (hardware, frame pipeline), `ui.h` (face, settings, touch), `fonts.h` (generated) |
+| `firmware/mic_display/` | display firmware: `mic_display.ino` (hardware, frame pipeline), `ui.h` (the face, line parsing), `fonts.h` (generated) |
 | `firmware/tools/` | font builder, preview renderer, bench test feeder, the Inter fonts (OFL) |
 | `pcapp/` | Windows PC app: `mic_display_app.py`, `core_audio.py` |
 | `companion/` | companion web page |

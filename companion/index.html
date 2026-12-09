@@ -365,10 +365,10 @@ async function readSerial() {
   $('connect').disabled = false; $('connect').textContent = 'Connect display';
   serialStatus('Display disconnected. Plug it back in and connect again.', false, true);
 }
-// Board -> PC lines. This page acts on what a browser can do: its own input (C,mic), peak hold and reset; it
-// shows the board's speed (C,perf). Windows mute and volumes (C,mute / vol / outmute / outvol / out) need the PC
-// app; they are left unanswered here, so the display keeps those settings greyed (docs/ENGINEERING.md §4).
-// Other lines (C,face, C,pc, C,authors) need no answer.
+// Board -> PC lines. A 0.4.0 board sends hello, face, authors and perf; the page shows the speed (C,perf).
+// The 0.3.x settings app also sent C,mic, C,peakhold and C,reset, which the page still acts on (its own input,
+// peak hold, reset); Windows mute and volumes (C,mute / vol / outmute / outvol / out) need the PC app and are left
+// unanswered here (docs/ENGINEERING.md §4, §11). Other lines (C,face, C,pc, C,authors) need no answer.
 function onBoardLine(l) {
   const f = l.split(',');
   if (f[0] !== 'C') return;

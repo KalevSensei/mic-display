@@ -1,6 +1,6 @@
 # mic-display: contributor guide
 
-A round 1.75" touch display that clips onto a microphone arm and shows the PC microphone's live state: Live or Muted, the level ring, the level in dB, loudness in LUFS, clips and the time, plus a settings app on the touch screen. Engineering project at LAB University of Applied Sciences (Engineering Curiosity), started 2026-11-14 by Kalev Soininen and Eino Laakso.
+A round 1.75" display that clips onto a microphone arm and shows the PC microphone's live state: Live or Muted, the level ring, the level in dB, loudness in LUFS, clips and the time, on one face with no menus (firmware 0.4.0). Engineering project at LAB University of Applied Sciences (Engineering Curiosity), started 2026-11-14 by Kalev Soininen and Eino Laakso.
 
 This file is the entry point for everyone who works on the repository, people and coding tools alike (`CLAUDE.md` only imports it, so tools that look for either file find the same text). The project front page is `README.md`; the engineering write-up is `docs/ENGINEERING.md`. Everything known about the project is in this repository.
 
@@ -8,7 +8,7 @@ This file is the entry point for everyone who works on the repository, people an
 - **3D printing (files and settings)**: `cad/print/README.md`. Hardware to buy afterwards: `docs/PARTS.md`.
 - **Flash the display**: plan M03 in `docs/records/PLAN.md`; `md fw-flash`.
 - **Run the companion page**: `md companion`, then Chrome or Edge.
-- **Run the PC app** (the display says "Needs the PC app"): `md app` (Windows; tray icon, no window; close the companion page first, only one program can hold the port). Plan M03c in `docs/records/PLAN.md`.
+- **Run the PC app** (feeds the display and controls Windows mute, devices and volumes): `md app` (Windows; tray icon, no window; close the companion page first, only one program can hold the port). Plan M03c in `docs/records/PLAN.md`.
 - **The joint MI-1 between the display holder and a stand-side piece**: `cad/interface/README.md`. Every stand-side piece passes `md mi1 check PART.step` (exported in the MI-1 frame) before it is printed; commit `cad/checks/mi1_check_*.json` with the part.
 - **The completion report**: `report/`, built from `report/REPORT.md`; facts and sources in `report/FACTS.md`.
 - **Fit the clamp on Eino's arm**: plan M06 "Steps" in `docs/records/PLAN.md`, drawings in `cad/drawings/`.
@@ -35,10 +35,10 @@ When the two disagree on something on Eino's arm, Eino's call stands. Every chan
 - Repository on GitHub (KalevSensei/mic-display), public since 2026-11-22; open source since 2026-12-09 (MIT for software, CC BY 4.0 for CAD and documents, `LICENSE`, `NOTICE.md`). Everything committed is world-readable: rule 5 below matters.
 - Display holder: D01/D02 (first design) did not fit the board, because the glass is glued to Waveshare's case; **D03** (`cad/source/md_display_b.py`, a snap-in cup round the whole case, same MI-1 joint) replaces them. D03 printed 2026-12-08 on JHC printer 2 (Prusa MK3S, 0.4 nozzle, `cad/print/D03_display_back_waveshare_case_MK3S_04_PETG.gcode`, 1 h 03 min). Checks: `cad/checks/d03_fit_check.json`.
 - Clamp for Eino's arm: A10–A12 (31 CAD fit checks, printed, fitted first time); Eino's redesign A20–A22 (+ P15 knob) printed 2026-12-04, carrying the same MI-1 rail, so D03 slides on unchanged.
-- Board (Waveshare ESP32-S3-Touch-AMOLED-1.75): firmware **0.4.0** flashed 2026-12-09: one face (Live/Muted, level ring, dB or "Quiet", LUFS, clips, time), the picture turned in software (default USB-C down, Settings > Orientation), frame pipeline 51–59 fps (measured on 0.3.0; 0.2.0 managed at most 25).
-- Windows PC app (`pcapp/`, `md app`): all six PC settings live on the display (22/22 end-to-end checks on Kalev's laptop, board taps simulated over the protocol). Still to see: the settings tapped on the glass, a second output device, a restart with Start with Windows on (plan M03c). One-file installer for Eino's PC: MD-005.
+- Board (Waveshare ESP32-S3-Touch-AMOLED-1.75): firmware **0.4.0** flashed 2026-12-09: one face (Live/Muted, level ring, dB or "Quiet", LUFS, clips, time), no touch menu (the 0.3.x settings app is removed), the picture turned in software (USB-C down), frame pipeline 51–59 fps (measured on 0.3.0; 0.2.0 managed at most 25).
+- Windows PC app (`pcapp/`, `md app`): measures the microphone and feeds the display; still answers the 0.3.x setting commands (22/22 end-to-end checks on Kalev's laptop, commands simulated over the protocol). Still to see: a second output device, a restart with Start with Windows on (plan M03c). One-file installer for Eino's PC: MD-005.
 - Hardware (`docs/PARTS.md` > Shopping list): not bought yet; buy as designed.
-- Next: D03 on Eino's printed A22 and photographed for the report; touch test on the glass with the PC app (M03b, M03c step 3); hardware and fitting on Eino's arm (M06); PC app installer (MD-005); hand-over (M07).
+- Next: D03 on Eino's printed A22 and photographed for the report; hardware and fitting on Eino's arm (M06); PC app installer (MD-005); hand-over (M07).
 
 ## Environment (Windows and macOS, always current)
 Everything is pinned in `env/`; one setup script per OS builds it all outside the repo (in `%LOCALAPPDATA%\mic-display` or `~/.mic-display`; set `MD_HOME` to move it), so a repo inside OneDrive or iCloud never syncs gigabytes of tools.

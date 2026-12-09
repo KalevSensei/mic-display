@@ -4,11 +4,11 @@ Mic Stand Audio Display · Kalev Soininen, Eino Laakso · LAB University of Appl
 
 ## About this project
 
-We built a round 1.75" touch display that clips onto a microphone arm and shows, at a glance, what the PC's microphone is doing: whether it is live or muted, how loud it is, its loudness in LUFS, whether it clipped, and the time. A settings app on the touch screen changes the PC's sound settings (mic mute, input and output device, volumes) without opening Windows menus. Kalev Soininen built the display unit, the firmware, the Windows PC app and the companion web page; Eino Laakso designed the microphone arm and the clamp that carries the display on it. The aim of the course project was to take one idea from a sketch to a working, mounted device, and to learn the hardware, software and fabrication steps on the way.
+We built a round 1.75" display that clips onto a microphone arm and shows, at a glance, what the PC's microphone is doing: whether it is live or muted, how loud it is, its loudness in LUFS, whether it clipped, and the time. It has one face and no menus; the Windows PC app that feeds it can also switch the microphone mute, devices and volumes. Kalev Soininen built the display unit, the firmware, the Windows PC app and the companion web page; Eino Laakso designed the microphone arm and the clamp that carries the display on it. The aim of the course project was to take one idea from a sketch to a working, mounted device, and to learn the hardware, software and fabrication steps on the way.
 
 This document records the problems we met while building it, in the order they happened. Every section gives the problem as we observed it, the evidence or measurement, the root cause, the solution, where the solution lives in the code, and what we learned. The code carries a matching "Design note: docs/ENGINEERING.md §N" comment at each place, so the essay and the code can be read side by side. Dates and numbers come from the project log, `docs/records/LOG.md`, and the build plan, `docs/records/PLAN.md`.
 
-System in one line: the PC (Windows PC app, or the companion page in Chrome) measures the microphone and sends text lines over USB serial; the ESP32-S3 board draws the face and sends back what the user taps (protocol: `docs/PROTOCOL.md`).
+System in one line: the PC (Windows PC app, or the companion page in Chrome) measures the microphone and sends text lines over USB serial; the ESP32-S3 board draws the face and reports back its version and speed (protocol: `docs/PROTOCOL.md`).
 
 ---
 
@@ -65,7 +65,7 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 
 ## §4 A browser cannot change Windows sound settings
 
-**Observed (2026-11-19).** With firmware 0.3.0 the settings app opened, but every PC setting was greyed out with "Needs the PC app".
+**Observed (2026-11-19).** With firmware 0.3.0 (which still had a touch settings app, see §11) the settings app opened, but every PC setting was greyed out with "Needs the PC app".
 
 **Evidence.** The companion page runs in Chrome and can read the microphone and pick which input it measures (Web Audio, Web Serial), but a browser has no access to Windows' microphone mute, volumes or default devices.
 
@@ -146,7 +146,7 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 
 **Root cause.** Our rule assumed that silence means a broken signal. With modern noise suppression, silence is the normal output of a working microphone in a quiet room.
 
-**Solution (firmware 0.4.0).** Three seconds below −55 dBFS now reads "Quiet", in neutral grey. A real loss of signal is when no level lines arrive from the PC at all ("Waiting for PC"), and a muted microphone reads "Muted" from Windows' own mute state. In the same release the eight faces became one face that shows the essentials at a glance, and the frequency-band data that only one old face used was removed from the protocol.
+**Solution (firmware 0.4.0).** Three seconds below −55 dBFS now reads "Quiet", in neutral grey. A real loss of signal is when no level lines arrive from the PC at all ("Waiting for PC"), and a muted microphone reads "Muted" from Windows' own mute state. In the same release the eight faces became one face (§11), and the frequency-band data that only one old face used was removed from the protocol.
 
 **In the code.** `firmware/mic_display/ui.h`: `silent`, `drawFace`, `micMuted`; `companion/index.html`: `drawFace` and the silence rule in `frame`; preview `f4_quiet.png` in `docs/previews/settings/`.
 
@@ -160,11 +160,25 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 
 **Root cause.** The mounting direction (set by the holder and the rail) and the panel's native direction differ by 90°, and the hardware cannot turn the picture.
 
-**Solution.** All drawing and touch work in logical coordinates ("up" is up for the user). The pixel writer turns each pixel onto the panel in 90° steps, each band of panel rows is mapped back to the logical rectangle it covers, and touch points are turned the inverse way, so drawing and touch always agree. The default is USB-C down, as D03 holds it; Settings > Orientation offers USB down, left, up and right and saves the choice in flash. The previews render both the user's view and what the panel receives (`f7_panel_view.png`).
+**Solution.** All drawing works in logical coordinates ("up" is up for the user). The pixel writer turns each pixel onto the panel in 90° steps, and each band of panel rows is mapped back to the logical rectangle it covers (touch points were turned the inverse way while the display still had touch controls). The direction is USB-C down, as D03 holds it; a mount that holds the board another way changes one value in the firmware. The previews render both the user's view and what the panel receives (`f7_panel_view.png`).
 
-**In the code.** `firmware/mic_display/ui.h`: `blend` (logical to panel), `renderBand` (band mapping), `toLogical` (touch), `drawChoice` (the Orientation setting); `firmware/mic_display/mic_display.ino`: `loadSettings`.
+**In the code.** `firmware/mic_display/ui.h`: `blend` (logical to panel), `renderBand` (band mapping), `ROT` (the mount direction).
 
-**Lessons.** Separate the logical model from the physical device: one small coordinate transform made every future mount direction a setting instead of a redesign.
+**Lessons.** Separate the logical model from the physical device: one small coordinate transform made every future mount direction one value instead of a redesign.
+
+## §11 Simplifying the interface
+
+**Observed (2026-12-09).** Firmware 0.3.x had eight swipeable faces and an eleven-screen touch settings app (brightness, sleep, peak hold, microphone and output device, mute and volumes, about). Using it on the real device, mounted on the arm next to the microphone, the extra screens got in the way: the user had to swipe back to the right face, a tap meant for the face opened a menu, and every tap on the arm travelled into the microphone (`docs/USE_SETUP.md`, check 4).
+
+**Evidence.** The device is read at a glance from about 40 cm while speaking (`docs/USE_SETUP.md`, check 2); everything the menus changed can also be changed on the PC, where the user already is. The PC-side controls had passed 22 of 22 checks (§4), so the settings app added a second way to do the same things, on a much smaller screen.
+
+**Root cause.** We had designed the display like a watch, a small computer with its own apps, when its real job is one glanceable answer: is my microphone live, and is the level right.
+
+**Solution (firmware 0.4.0).** One face with only the essentials (Live or Muted, level ring with peak tick, dB or "Quiet", LUFS, clips, time) and no touch menu: a tap does nothing. Its options are fixed in the firmware. The board's protocol shrank to the lines it still needs (`C,hello`, `C,face`, `C,authors`, `C,perf`); the PC app keeps answering the 0.3.x setting commands, so nothing on the PC side was lost. The companion page was rewritten to draw exactly the same single face.
+
+**In the code.** `firmware/mic_display/ui.h`: `drawFace`; `companion/index.html`: `drawFace`; `docs/PROTOCOL.md` (Board to PC).
+
+**Lessons.** Features are not free: each screen we added was one more thing between the user and the one answer they needed, and testing on the real device in its real place showed it faster than any review of the design.
 
 ---
 
@@ -174,7 +188,7 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 |---|---|---|
 | Frame rate, firmware 0.2.0 → 0.3.0 | at most 25 → 51–59 frames per second (measured on the board) | §2 |
 | Draw / send time per frame (0.3.0) | 16.6–16.9 ms / 0.8–1.2 ms | §2 |
-| Display command → Windows → board holds the value | 0.03–0.12 s | §4 |
+| Command over the protocol → Windows → board holds the value (0.3.x) | 0.03–0.12 s | §4 |
 | Change in Windows → board shows it | 0.08–0.5 s | §4 |
 | Loudness calibration, 1 kHz at −20 dBFS | −23.0 LUFS at 48 and 44.1 kHz | §4 |
 | PC app end-to-end checks | 22 / 22 pass | §4 |
@@ -192,4 +206,4 @@ Across the whole project, the same few lessons came back:
 3. **Make interfaces explicit and testable.** The serial protocol let the browser page and the PC app drive the same firmware (§4); the MI-1 kit let two people in two CAD tools design two halves that fit (§7).
 4. **Pin and record everything.** Exact library commits, slicer profiles per printer and a dated log of every decision meant a second computer, a changed printer or a new team member could continue without guessing (§1, §8).
 5. **Separate the logical design from the physical one.** Logical screen coordinates (§10), a shell window as a drawing rule (§3) and a shared joint definition (§7) all let the physical side change without rewriting the rest.
-6. **Design for the person at the microphone.** Each simplification (one face, "Quiet" instead of an alarm, settings one tap away) came from watching how the device was actually used, not from adding features.
+6. **Design for the person at the microphone.** The best changes were removals (one face instead of eight, no touch menu, "Quiet" instead of an alarm), and each came from watching how the device was actually used, not from adding features (§9, §11).
