@@ -32,6 +32,7 @@ When the two disagree on something on Eino's arm, Eino's call stands. Every chan
 `docs/records/` holds the working records (log, plan, open items, delivery, hand-over notes to Eino). They are kept as written at the time; the presentation documents are `README.md` and `docs/ENGINEERING.md`.
 
 ## Current state (keep this section current in the same commit as any change to it)
+- Academic split (agreed with the professors 2026-12-09): two sub-projects in Sisu, one report. "Microphone Display Product" (3 cr): holder, clamp, CAD, printing, hardware, fitting. "Microphone Display Software" (2 cr): firmware, PC app, companion page, protocol, open-source release.
 - Repository on GitHub (KalevSensei/mic-display), public since 2026-11-22; open source since 2026-12-09 (MIT for software, CC BY 4.0 for CAD and documents, `LICENSE`, `NOTICE.md`). Everything committed is world-readable: rule 5 below matters.
 - Display holder: D01/D02 (first design) did not fit the board, because the glass is glued to Waveshare's case; **D03** (`cad/source/md_display_b.py`, a snap-in cup round the whole case, same MI-1 joint) replaces them. D03 printed 2026-12-08 on JHC printer 2 (Prusa MK3S, 0.4 nozzle, `cad/print/D03_display_back_waveshare_case_MK3S_04_PETG.gcode`, 1 h 03 min). Checks: `cad/checks/d03_fit_check.json`.
 - Clamp for Eino's arm: A10–A12 (31 CAD fit checks, printed, fitted first time); Eino's redesign A20–A22 (+ P15 knob) printed 2026-12-04, carrying the same MI-1 rail, so D03 slides on unchanged.
