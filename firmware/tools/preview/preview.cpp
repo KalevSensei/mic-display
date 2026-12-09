@@ -10,11 +10,15 @@ using namespace md;
 static FILE *listFile;
 static const char *outDir;
 
+static bool panelView = false;   // false: drawn as the user sees it (upright); true: as the panel receives it
 static void shot(const char *file, const char *caption, uint32_t now, bool keepPage = false) {
+  uint8_t userRot = set.rot;
+  if (!panelView) set.rot = 0;
   float off = pageOff; bool pg = paging;
   settle(now);   // the needle, bars and peak at rest on the values fed in
   if (keepPage) { pageOff = off; paging = pg; }
   render(now);
+  set.rot = userRot;
   char path[512];
   snprintf(path, sizeof path, "%s/%s.ppm", outDir, file);
   FILE *f = fopen(path, "wb");
@@ -52,9 +56,9 @@ static void pageOnly(uint32_t now) {   // the companion page answers only what a
 }
 static void reset() {
   pin = PcSide(); pout = PcSide(); clientAt = 0; client[0] = 0;
-  lastFrame = 0; loudAt = 0; heldPeak = MIN_DB; clip = 0; clipCount = 0; level = MIN_DB; nBands = 0; bandsAt = 0;
+  lastFrame = 0; loudAt = 0; heldPeak = MIN_DB; clip = 0; clipCount = 0; level = MIN_DB;
   loudnessAt = 0; clockValid = false; inSettings = false; pressed = Z_NONE; resetDoneAt = 0;
-  pageOff = 0; paging = false; animAt = 0;
+  pageOff = 0; paging = false; animAt = 0; ROT = 1;
   set = Settings();
 }
 
@@ -67,34 +71,29 @@ int main(int argc, char **argv) {
   listFile = fopen(lp, "w");
   const uint32_t T = 600000;   // ten minutes after start-up
 
-  // ---- faces, in swipe order; page dots show for 3 s after a swipe
-  reset(); speech(T); clipCount = 2;
-  heldPeak = -3.8f; clip = 0;
-  static const char *const FILES[FACE_COUNT] = {"f1_dial", "f2_rings", "f3_big", "f4_modular", "f5_bars", "f6_loudness", "f7_talk_time", "f8_clock"};
-  static const char *const CAPS[FACE_COUNT] = {"Face 1 · Dial", "Face 2 · Rings: level, peak, talk", "Face 3 · Big number", "Face 4 · Modular",
-                                               "Face 5 · Frequency bars", "Face 6 · Loudness", "Face 7 · Talk time", "Face 8 · Clock"};
-  for (int p = 0; p < FACE_COUNT; p++) {
-    set.face = FACE_ORDER[p]; faceShownAt = T;
-    shot(FILES[p], CAPS[p], T);
-  }
-  set.face = FACE_DIAL; faceShownAt = 0;
-  pageOff = -170; paging = true;
-  shot("f1_swipe_to_rings", "Swiping: the page follows the finger", T, true);
-  pageOff = 0; paging = false;
+  // ---- the face, in each state
+  reset(); speech(T); pcApp(T); heldPeak = -3.8f;
+  shot("f1_live", "Face · live, speaking", T);
+  clipCount = 2;
+  shot("f2_live_clips", "Face · after two clips", T);
   feed("S,-31,-2,1,0,48000,Yeti Stereo Microphone", T); clipCount = 3;
-  shot("f1_dial_clipping", "Dial · clipping, dots hidden", T);
-  set.face = FACE_RINGS;
-  shot("f2_rings_clipping", "Rings · clipping", T);
-  reset();
-  shot("f0_waiting_for_pc", "Any face · no PC sending", T);
-  reset(); speech(T);
+  shot("f3_clipping", "Face · clipping now (red ring)", T);
+  reset(); speech(T); pcApp(T);
   feed("S,-700,-700,0,0,48000,Yeti Stereo Microphone", T - 10);
-  loudAt = T - 5000;   // 5 s of silence
-  shot("f1_dial_no_signal", "Dial · no signal (3 s of silence)", T);
+  loudAt = T - 5000;   // 5 s of digital silence (the mic's noise suppression in a quiet room)
+  feed("L,-,-,1694,2712", T - 10);
+  shot("f4_quiet", "Face · quiet room (was \"No signal\")", T);
+  reset(); speech(T); pcApp(T); feed("P,1,62,0,3,Yeti Stereo Microphone,Webcam C920,Realtek Mic Array", T);
+  shot("f5_muted", "Face · mic muted on the PC", T);
+  reset(); feed("T,1794750720,120", T);
+  shot("f6_waiting_for_pc", "Face · no PC sending", T);
+  reset(); speech(T); pcApp(T); panelView = true;
+  shot("f7_panel_view", "What the panel receives (USB down: turned 90 degrees)", T);
+  panelView = false;
 
   // ---- settings app: tap a face to open; swipe left/right between settings; Done / swipe down / 10 s closes
   static const char *const SF[IT_COUNT] = {"s01_mic_mute", "s02_input_device", "s03_input_volume", "s04_output_device", "s05_pc_volume",
-                                           "s06_output_mute", "s07_brightness", "s08_screen_sleep", "s09_peak_hold", "s10_reset", "s11_about"};
+                                           "s06_output_mute", "s07_brightness", "s08_orientation", "s09_screen_sleep", "s10_peak_hold", "s11_reset", "s12_about"};
   for (int it = 0; it < IT_COUNT; it++) {
     bool pc = it <= IT_OUT_MUTE || it == IT_ABOUT;
     char file[64], cap[96];
@@ -123,7 +122,7 @@ int main(int argc, char **argv) {
     }
     if (it == IT_RESET) {
       resetDoneAt = T - 300; heldPeak = MIN_DB; clipCount = 0;
-      shot("s10_reset_cleared", "10 · Reset · just cleared", T);
+      shot("s11_reset_cleared", "11 · Reset · just cleared", T);
     }
   }
   fclose(listFile);

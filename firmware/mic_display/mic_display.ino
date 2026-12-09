@@ -1,9 +1,9 @@
 // Mic-stand audio display: Waveshare ESP32-S3-Touch-AMOLED-1.75 (466 x 466 round AMOLED, CO5300 over QSPI,
 // CST9217 capacitive touch on I2C).
-// Shows only what the PC can read (owner, 2026-11-14: no light sensor). Main screen: eight watch faces; the page
-// follows the finger left/right and settles with easing (dial, rings, big number, modular, frequency bars,
-// loudness, talk time, clock). A tap opens the settings app (pages the same way; Done, a swipe down or 10 s
-// without touch goes back).
+// Shows only what the PC can read (owner, 2026-11-14: no light sensor). One face (0.4.0): Live/Muted, the level
+// ring, the level in dB or "Quiet", loudness, clips, the time. A tap opens the settings app (pages follow the
+// finger; Done, a swipe down or 10 s without touch goes back). The picture is turned in software so it stands
+// upright with the USB-C cable leaving at the bottom (Settings > Orientation changes it).
 // This file is the hardware: screen, touch, USB serial, flash, and the frame pipeline. Everything drawn and
 // every gesture is in ui.h, which firmware/tools/previews.py also compiles on the PC to render
 // docs/previews/settings/.
@@ -121,22 +121,22 @@ void pushTask(void *) {   // the only user of the display bus once the loop runs
 Preferences prefs;
 void loadSettings() {
   prefs.begin("micdisp", true);
-  md::set.face = prefs.getUChar("face", md::FACE_DIAL);
   md::set.brightness = prefs.getUChar("bright", 80);
   md::set.sleepIdx = prefs.getUChar("sleep", 2);
   md::set.peakIdx = prefs.getUChar("peak", 1);
+  md::set.rot = prefs.getUChar("rot", 1);   // 1 = USB-C down, as D03 holds it on the arm
   prefs.end();
-  if (md::set.face >= md::FACE_COUNT) md::set.face = md::FACE_DIAL;
   if (md::set.brightness < 10 || md::set.brightness > 100) md::set.brightness = 80;
   if (md::set.sleepIdx > 3) md::set.sleepIdx = 2;
   if (md::set.peakIdx > 2) md::set.peakIdx = 1;
+  if (md::set.rot > 3) md::set.rot = 1;
 }
 void saveSettings() {   // only writes what changed (Preferences skips equal values)
   prefs.begin("micdisp", false);
-  prefs.putUChar("face", md::set.face);
   prefs.putUChar("bright", md::set.brightness);
   prefs.putUChar("sleep", md::set.sleepIdx);
   prefs.putUChar("peak", md::set.peakIdx);
+  prefs.putUChar("rot", md::set.rot);
   prefs.end();
 }
 uint8_t panelLevel(uint8_t pct) { return pct ? (uint8_t)(pct * 255 / 100) : 0; }   // 0 = screen off (asleep); 10..100 % of 0..255

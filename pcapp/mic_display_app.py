@@ -11,7 +11,7 @@ What it does (protocol: docs/PROTOCOL.md):
 - finds the board by itself, reconnects after unplug, replug or sleep; says in the icon's tooltip when the port is
   busy (only one program can hold it: this app or the companion page);
 - measures the Windows default recording device sample by sample (WASAPI through PortAudio) and sends S (level,
-  peak, clip, rate, device) 20 a second, F (32 frequency bands) while the display shows the bars face, L (LUFS per
+  peak, clip, rate, device) 20 a second, L (LUFS per
   ITU-R BS.1770 at the device's own rate, talk time) 4 a second, T (clock), H ("PC app");
 - sends P (microphone: mute, input volume, the input list) and O (output: mute, master volume, the output list) on
   connect, every 2 s and within 0.25 s of any change made in Windows;
@@ -227,8 +227,6 @@ class Meter:
         self.ms_win = collections.deque(maxlen=4)       # 4 x 10 ms = 40 ms RMS window (the page: 2048 samples ~ 43 ms)
         self.peak = 0.0                                  # since the last S line
         self.clip_until = 0.0
-        self.ring = np.zeros(4096)
-        self.spec = None
 
     def reset_session(self):
         self.talk = 0.0
@@ -312,11 +310,6 @@ class Meter:
         self.session += dt
         if self.vu > SILENT_DB:
             self.talk += dt
-        # bands: the last 4096 samples
-        if n >= 4096:
-            self.ring = x[-4096:].copy()
-        else:
-            self.ring = np.concatenate((self.ring[n:], x))
         # loudness: K-weighted, cut into exact 100 ms chunks of samples
         y, self.zi = sosfilt(self.sos, x, zi=self.zi)
         y2 = y * y
@@ -347,26 +340,6 @@ class Meter:
             kept = b[10 * np.log10(np.maximum(b, 1e-12)) - 0.691 > gate]
             integ = lufs(float(kept.mean())) if len(kept) else None
         return short, integ
-
-    def bands(self):
-        """32 log-spaced bands 50 Hz..16 kHz, each 0..100, as the page computes them from Web Audio's AnalyserNode
-        (Blackman window, magnitude / N, smoothing 0.5, dB, the loudest bin of each band; -90 dB -> 0, -25 dB -> 100)."""
-        N = 4096
-        w = np.blackman(N)
-        mag = np.abs(np.fft.rfft(self.ring * w)) / N
-        self.spec = mag if self.spec is None or len(self.spec) != len(mag) else 0.5 * self.spec + 0.5 * mag
-        dbs = 20 * np.log10(np.maximum(self.spec, 1e-12))
-        hz = self.rate / N
-        out = []
-        for i in range(32):
-            e0, e1 = 50 * (16000 / 50) ** (i / 32), 50 * (16000 / 50) ** ((i + 1) / 32)
-            lo, hi = math.ceil(e0 / hz), math.floor(e1 / hz)
-            if hi < lo:
-                lo = hi = round(math.sqrt(e0 * e1) / hz)
-            m = float(np.max(dbs[lo:min(hi, len(dbs) - 1) + 1])) if lo < len(dbs) else -200.0
-            out.append(int(round(max(0, min(100, (m + 90) / 65 * 100)))))
-        return out
-
 
 def lufs(ms):
     return -0.691 + 10 * math.log10(max(ms, 1e-12))
@@ -570,9 +543,6 @@ class Engine(threading.Thread):
                     pk = m.take_peak()
                     clip = 1 if now < m.clip_until else 0
                     self.link.send(f"S,{round(m.vu * 10)},{round(pk * 10)},{clip},0,{m.rate},{m.name}")
-                    if self.face == "bars":
-                        b = m.bands()
-                        self.link.send(f"F,{len(b)}," + ",".join(map(str, b)))
                 if live and now - t_l >= 0.25:
                     t_l = max(t_l + 0.25, now - 0.25)
                     short, integ = m.loudness()
