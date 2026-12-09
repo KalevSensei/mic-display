@@ -110,3 +110,9 @@ Paths are relative to the mic-display repo. v1 read 2026-12-08; v2 read 2026-12-
 - "No signal" photo is firmware before 0.4.0: photo report/img/photo_d03_face_on_desk.jpg (0.3.x modular face, "No signal")
 - Still not done: mounting on Eino's arm, real sessions, PC app installer MD-005: AGENTS.md Current state; docs/records/OPEN_ITEMS.md
 - Removed from v1 text: the settings-screen figure (settings app no longer exists), the "No signal after 3 s" decision line (now "Quiet", §9)
+
+## Added in v3 (2026-12-09)
+- Two Sisu sub-projects, Microphone Display Product (3 cr) and Microphone Display Software (2 cr), agreed with the professors 9 Dec, one shared report; what each covers: AGENTS.md Current state; docs/records/LOG.md (2026-12-09 academic split); coordinator brief (Kalev)
+- Open-source wording (anyone can read code, models, documents and the dated history; reuse under MIT and CC BY 4.0 with attribution): LICENSE; README.md:7, :121
+- SolidWorks assembly model of Eino's arm with the display, D03 and A20–A22; clamp position provisional until Eino picks it: cad/solidworks/professors_view.png, cad/solidworks/display_closeup.png (copied and cropped to report/img/fig06_*); coordinator brief
+- Removed in v3 to stay inside the word limit: the A10–A12 render on the arm (old Figure 2), the PC app load figures (0.7 % CPU, 109 MB; still in §4)
