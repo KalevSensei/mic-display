@@ -1,6 +1,6 @@
 # FACTS: every number in REPORT.md and where it comes from
 
-Paths are relative to the mic-display repo. Read 2026-12-08 (LOG.md last entry 2026-12-04).
+Paths are relative to the mic-display repo. v1 read 2026-12-08; v2 read 2026-12-09 (docs/records/LOG.md to the 0.4.2 entry). The working records moved to docs/records/ on 2026-12-09, so "docs/LOG.md" and "docs/PLAN.md" below mean docs/records/LOG.md and docs/records/PLAN.md. "§N" = docs/ENGINEERING.md section N.
 
 ## Introduction
 - Idea 14 Nov 2026, quote "maybe even like a dial or something": README.md:19; docs/LOG.md (first entries)
@@ -84,3 +84,29 @@ Paths are relative to the mic-display repo. Read 2026-12-08 (LOG.md last entry 2
 - A22 19.25 / 16.07 / 2.75 vs 19.25 / 16.08 / 2.75; D03 MK3S 1 h 03 min, 11.07 g: docs/LOG.md:42-44
 - 22 of 22, 0.03-0.12 s (simulated), 0.08-0.5 s: docs/OPEN_ITEMS.md:47; docs/PLAN.md:90, :111, :112
 - 0.7 % CPU, 109 MB: docs/PLAN.md:98
+
+## Added in v2 (2026-12-09)
+- Open source, MIT + CC BY 4.0, repo URL: LICENSE; README.md:7, :121; AGENTS.md Current state
+- Engineering record §1–§11: docs/ENGINEERING.md (cited as Soininen & Laakso, 2026)
+- §1 library: GFX 1.6.4 vs core 3.3.10, pinned by commit, failed 15 Nov, toolchain rebuilt 18 Nov: docs/ENGINEERING.md §1
+- §3 clip ring 219–231 px moved to 207.5–211.5 px, lip radius 212 px: docs/ENGINEERING.md §3
+- §2 bus kept at 40 MHz (GPIO matrix limit): docs/ENGINEERING.md §2
+- §5 retry every 2 s, 12 s dead-link timeout, hello every 5 s: docs/ENGINEERING.md §5
+- D02 volume 9,438.65 mm³ before and after mi1_female_cut: docs/ENGINEERING.md §6
+- MI-1 kit, checker fails a rail moved 0.3 mm: docs/ENGINEERING.md §7
+- Printer 2 is a Prusa MK3S 0.4 since 3 Dec; D03 re-sliced 1 h 03 min, 11.07 g; Eino's plate 4 Dec, 4 h 19 min, 46 g; D03 printed 8 Dec: docs/ENGINEERING.md §8; AGENTS.md Current state; docs/records/LOG.md (2026-12-04, 2026-12-08)
+- A20–A22 + P15, Eino's redesign decided 3 Dec, M6 throughout: docs/HARDWARE_A20.md; docs/records/LOG.md
+- Knob pocket Ø10.39 mm, hex boss 4.85 mm; wall 12.4 + gap 1.7; 5.1 mm knob-to-wall; hinge stack 1.6 + 14.7 + 6.0 = 22.3 → M6×25; nut slot 10.4 hex: docs/HARDWARE_A20.md §2
+- Hardware from JHC, nothing bought (M6×20, M6×25, washer, two nylocs; second nyloc in the nut slot): docs/HARDWARE_A20.md §5; LOG 2026-12-09
+- Assembly guide URL: docs/records/LOG.md 2026-12-09 (GitHub Pages)
+- §9: AMD mic array, 2.5 s of 100 % zero samples, 3 s below −55 dBFS, "Quiet", "Waiting for PC", "Muted": docs/ENGINEERING.md §9; firmware/mic_display/ui.h:289
+- §10: CO5300 mirrors only, logical coordinates, USB-C down, one value (ROT): docs/ENGINEERING.md §10; ui.h:47-49
+- §11: eight faces, eleven-screen settings app, about 350 lines removed in 0.4.1, fixed brightness/sleep/peak hold/orientation, 2 s start-up screen: docs/ENGINEERING.md §11; docs/records/PLAN.md:51-52
+- Ring over 240°, green to −18, yellow to −6, peak tick, −60 to 0 dB scale: ui.h:287, :459
+- 0.4.1 flashed 9 Dec, 622,592 bytes, 20 % of 3 MB: docs/records/PLAN.md:43; docs/ENGINEERING.md Results
+- 0.4.2: no "Live" word, no clock, "By Kalev & Eino" at the bottom: docs/records/LOG.md (0.4.2 entry); AGENTS.md Current state; docs/previews/settings/
+- First full assembly on a plywood test post, 0.4.1 reading Live, −56 dB, −59 LUFS, USB-C down: docs/records/LOG.md 2026-12-09; photo report/img/photo_assembled_live_on_test_post.jpg
+- D03 slid onto Eino's A22: photo report/img/photo_d03_back_with_a22.jpg; LOG 2026-12-09 (assembly)
+- "No signal" photo is firmware before 0.4.0: photo report/img/photo_d03_face_on_desk.jpg (0.3.x modular face, "No signal")
+- Still not done: mounting on Eino's arm, real sessions, PC app installer MD-005: AGENTS.md Current state; docs/records/OPEN_ITEMS.md
+- Removed from v1 text: the settings-screen figure (settings app no longer exists), the "No signal after 3 s" decision line (now "Quiet", §9)
