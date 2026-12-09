@@ -168,7 +168,7 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 
 ## §11 Simplifying the interface
 
-**Observed (2026-12-09).** Firmware 0.3.x had eight swipeable faces and an eleven-screen touch settings app (brightness, sleep, peak hold, microphone and output device, mute and volumes, about). Using it on the real device, mounted on the arm next to the microphone, the extra screens got in the way: the user had to swipe back to the right face, a tap meant for the face opened a menu, and every tap on the arm travelled into the microphone (`docs/USE_SETUP.md`, check 4).
+**Observed (2026-12-09).** Firmware 0.3.x had eight swipeable faces and an eleven-screen touch settings app (brightness, sleep, peak hold, microphone and output device, mute and volumes, about). Using it on the real device on the desk (it is not yet on the arm), the extra screens got in the way: the user had to swipe back to the right face, a tap meant for the face opened a menu, and on the arm every tap would travel into the microphone (`docs/USE_SETUP.md`, check 4).
 
 **Evidence.** The device is read at a glance from about 40 cm while speaking (`docs/USE_SETUP.md`, check 2); everything the menus changed can also be changed on the PC, where the user already is. The PC-side controls had passed 22 of 22 checks (§4), so the settings app added a second way to do the same things, on a much smaller screen.
 

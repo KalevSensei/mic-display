@@ -64,3 +64,4 @@ One dated line per commit, newest at the bottom: `- YYYY-MM-DD · Who · what an
 - 2026-12-09 · Kalev · Firmware 0.4.2 flashed: no "Live" word and no clock on the face; "By Kalev & Eino" at the bottom (Kalev's request).
 - 2026-12-09 · Kalev · Finished-build photo taken back out of the assembly guide (it was meant for the report, where it is the main result figure).
 - 2026-12-09 · Kalev · Completion report v2, the first full draft: matches docs/ENGINEERING.md (§1–§11 cited in the text and in the reference list), new Version 3 section (one face, "Quiet", orientation, firmware 0.4.1/0.4.2), Eino's A20–A22 + P15 with the M6 hardware from JHC, D03 printed and on A22, first full assembly on a test post as the main result figure; figures renumbered (10 figures, the settings-screen figure removed), 14 pages, 4,493 words. Mounting on Eino's arm still to come.
+- 2026-12-09 · Kalev · ENGINEERING §11 wording: tested on the desk, not yet on the arm (matches the report).
