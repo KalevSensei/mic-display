@@ -61,3 +61,4 @@ One dated line per commit, newest at the bottom: `- YYYY-MM-DD · Who · what an
 - 2026-12-09 · Kalev · GitHub Pages on (main, root; .nojekyll so files are served as they are): the assembly guide is at kalevsensei.github.io/mic-display/docs/assembly/.
 - 2026-12-09 · Kalev · Assembled for the first time: D03 with the board on A22, hinge M6×25 + washer + nyloc, knob screw M6×20 in P15, clamped on a plywood test post; firmware 0.4.1 Live with the PC app (photo report/img/photo_assembled_live_on_test_post.jpg). Not yet on Eino's arm.
 - 2026-12-09 · Kalev · Assembly guide: photo of the finished build at the top; the tilt warning from the model (stop 30° short of upright) removed, the real build tilts close to upright.
+- 2026-12-09 · Kalev · Firmware 0.4.2 flashed: no "Live" word and no clock on the face; "By Kalev & Eino" at the bottom (Kalev's request).
