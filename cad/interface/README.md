@@ -2,7 +2,7 @@
 
 One definition, shared by both designers. Kalev designs the display holder (D03, female side); Eino designs the stand-side piece (the clamp, male rail). If both pieces follow this folder, they fit, and `md mi1 check` proves it before anything is printed.
 
-**MI-1 never changes.** It is printed on D03 and on the current A12. A change needs both Kalev and Eino to agree, and is then written here and in `docs/LOG.md` first.
+**MI-1 never changes.** It is printed on D03 and on the current A12. A change needs both Kalev and Eino to agree, and is then written here and in `docs/records/LOG.md` first.
 
 ## Files (made by `md mi1` from `cad/source/md_model.py`; never edit them by hand)
 | File | What it is |
@@ -47,5 +47,5 @@ D03 cuts its channel with `md_model.mi1_female_cut()` at Z = -15.90; any future 
 - Eino chooses where the display sits and how the stand-side piece attaches (2026-12-03, Kalev: "he changing completely where he gonna put the display, like redesign location and atatcher to mic stand. i think he doesnt change display holder tho"). D03 stays as it is.
 - The rail's direction sets the display's direction: the rail's top end (the stop, Y = 16.00) is the top of the screen, and the USB-C port points the other way (towards the rail's open end). Mount the rail at whatever angle suits the new spot.
 - Keep the rail's open end pointing down, or at least sideways: then the display's weight pushes it onto the stop. Upside down, only the snap holds it.
-- If the rail is not vertical (USB-C not pointing down), write the angle in `docs/LOG.md`; the screen picture and touch get turned in the firmware to match (any angle works, the screen is round).
+- If the rail is not vertical (USB-C not pointing down), write the angle in `docs/records/LOG.md`; the screen picture and touch get turned in the firmware to match (any angle works, the screen is round).
 

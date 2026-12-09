@@ -4,4 +4,4 @@ cad/assembly/** -text
 *.stl binary
 *.sh text eol=lf
 .githooks/* text eol=lf
-docs/LOG.md merge=union
+docs/records/LOG.md merge=union

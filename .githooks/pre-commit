@@ -5,9 +5,9 @@ fail=0
 staged="$(git diff --cached --name-only --diff-filter=ACMRD)"
 [ -z "$staged" ] && exit 0
 
-# 1. Every commit adds a dated line to docs/LOG.md naming who: "- YYYY-MM-DD · Name · what".
-if ! git diff --cached -U0 -- docs/LOG.md | grep -Eq '^\+- 20[0-9]{2}-[0-9]{2}-[0-9]{2} · [^·]+ · .+'; then
-  echo "pre-commit: add a line to docs/LOG.md in this commit, e.g."
+# 1. Every commit adds a dated line to docs/records/LOG.md naming who: "- YYYY-MM-DD · Name · what".
+if ! git diff --cached -U0 -- docs/records/LOG.md | grep -Eq '^\+- 20[0-9]{2}-[0-9]{2}-[0-9]{2} · [^·]+ · .+'; then
+  echo "pre-commit: add a line to docs/records/LOG.md in this commit, e.g."
   echo "  - $(date +%Y-%m-%d) · Kalev · what changed and why (decision, measurement, test result)"
   fail=1
 fi

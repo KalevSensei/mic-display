@@ -21,7 +21,7 @@ The JHC 3D printers (LUT/LAB) are Prusa MK4S with the high-flow 0.4 nozzle, so t
 2. At the printer: load PETG, choose the file, print. Clean bed, no glue needed for PETG on the textured sheet.
 3. When it has cooled: take the parts off and check A10's slots are clean (no strings in the 3.3 mm finger slots or the nut slots).
 
-### Starting the print at JHC, step by step (Eino (agent), 2026-11-18)
+### Starting the print at JHC, step by step (Eino, 2026-11-18)
 1. Before going: the printers need a staff introduction first. Put the `.bgcode` on a USB stick.
 2. At the printer: check it is an MK4S with the HF nozzle. If the printer warns that the nozzle or printer does not match the file, do not override it; ask the staff.
 3. Sheet: textured sheet = clean it, no glue. Smooth PEI sheet = a thin layer of glue stick first, so the PETG does not bond too hard.
@@ -32,7 +32,7 @@ The JHC 3D printers (LUT/LAB) are Prusa MK4S with the high-flow 0.4 nozzle, so t
 
 Slicing something yourself for JHC: pick the printer profile **Original Prusa MK4S HF0.4 nozzle** (or run `md slice`). A PrusaSlicer set up earlier for the standard "Original Prusa MK4S 0.4 nozzle" gives a file the HF printers warn about.
 
-Checked 2026-11-18 (Eino (agent)): the plate file's own metadata says MK4S, nozzle 0.4 high-flow, PETG, 1 h 54 min 37 s, 54.86 g, 5 objects (D01, D02, A10 right, A11, A12), 34.6 mm tall, footprint x 9.8–240.2 / y 33.5–176.4 mm inside the 250 × 210 bed. Its "support_material = 1" comes from the profile's enforcers-only setting (`support_material_auto = 0`); no supports are generated. Fit checks: 31/31 (clamp), 10/10 (display unit).
+Checked 2026-11-18 (Eino): the plate file's own metadata says MK4S, nozzle 0.4 high-flow, PETG, 1 h 54 min 37 s, 54.86 g, 5 objects (D01, D02, A10 right, A11, A12), 34.6 mm tall, footprint x 9.8–240.2 / y 33.5–176.4 mm inside the 250 × 210 bed. Its "support_material = 1" comes from the profile's enforcers-only setting (`support_material_auto = 0`); no supports are generated. Fit checks: 31/31 (clamp), 10/10 (display unit).
 
 Already have D01 and D02? Print **`MD_plate_arm_clamp_MK4S_HF04_PETG.bgcode`** instead (A10 + A11 + A12 only, 1 h 29 min, 41.4 g).
 
@@ -62,7 +62,7 @@ Display on the user's **left** instead of the right: print `A10_PETG_arm_clamp_b
 Bought, not printed (details, shops and prices: `docs/PARTS.md`):
 - Display: 6 × M2×6 socket-head screws (3 into the board's standoffs, 3 into the shell), 1.5 mm hex key.
 - Clamp: 2 × M4×10 set screws + 2 × M4 nuts, 1 × M5×25 socket-head screw + M5 washer + M5 nyloc nut; 2 mm and 4 mm hex keys.
-- Assembly and fitting on the arm, step by step: `docs/PLAN.md` M06 "Steps", with drawings in `cad/drawings/A10-A12_arm_adapter_drawings.pdf`.
+- Assembly and fitting on the arm, step by step: `docs/records/PLAN.md` M06 "Steps", with drawings in `cad/drawings/A10-A12_arm_adapter_drawings.pdf`.
 
 ## Changing a part
 Parts come from code: `cad/source/md_model.py` (D01, D02, A00), `cad/source/md_display_b.py` (D03; also writes `W00_waveshare_B_case_envelope.step`, the Waveshare -B case as an envelope built from Waveshare's drawing, not Waveshare's own file) and `cad/source/md_arm_adapter.py` (A10–A12). Change the code, run `md cad` / `md arm` (AGENTS.md > Environment), re-slice with `md slice`, and commit the new files with a LOG line. The mounting interface MI-1 (the dovetail between D02 and A00/A12) never changes once printed.

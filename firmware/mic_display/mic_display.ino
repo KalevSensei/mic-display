@@ -40,7 +40,7 @@
 // The display needs no power-chip step: Waveshare's display demos never touch the AXP2101 (its default rails
 // power the panel), so this sketch does not either.
 //
-// Build (docs/PLAN.md M03 has the beginner steps):
+// Build (docs/records/PLAN.md M03 has the beginner steps):
 //   esp32 core 3.3.10 (Espressif), board "ESP32S3 Dev Module", Flash Size 16MB, Partition Scheme
 //   "16M Flash (3MB APP/9.9MB FATFS)", PSRAM "OPI PSRAM", USB CDC On Boot "Enabled".
 //   Libraries, both Waveshare's bundled copies from examples/arduino/libraries in Waveshare's repository:

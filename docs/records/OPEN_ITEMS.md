@@ -31,7 +31,7 @@ Append-only. Items move to "Resolved" and never disappear. Codes: MD-nnn.
 ## Resolved
 
 ### MD-006 · Custom LED strip across the back (withdrawn)
-- status: withdrawn 2026-11-20: the request belonged to another project (misrouted by the lead chat); nothing built.
+- status: withdrawn 2026-11-20: the request belonged to another project (misrouted from another project); nothing built.
 
 ### MD-002 · Windows PC app (makes the PC settings on the display live)
 - owner: US

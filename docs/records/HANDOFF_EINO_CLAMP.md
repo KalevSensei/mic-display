@@ -1,9 +1,9 @@
 # Handoff to Eino: redesign the stand-side piece (the clamp)
 
-From Kalev, 2026-12-03. Read this first, then `AGENTS.md` (the repo's rules) if you work with an agent.
+From Kalev, 2026-12-03. Read this first, then `AGENTS.md` (the repo's rules).
 
 ## What you are redesigning
-The piece that attaches to your mic arm: **A10 clamp saddle, A11 pressure pad, A12 tilt block** (plan M06 in `docs/PLAN.md`). Your design, your call: shape, where it sits on the arm, how it grips, the hinge, the screws.
+The piece that attaches to your mic arm: **A10 clamp saddle, A11 pressure pad, A12 tilt block** (plan M06 in `docs/records/PLAN.md`). Your design, your call: shape, where it sits on the arm, how it grips, the hinge, the screws.
 
 **Not yours to change:** the display holder **D03** (`cad/source/md_display_b.py`, Kalev's side). It is a printed cup the round screen snaps into while it stays in Waveshare's own case (the glass is glued to that case, so the case cannot come apart). It replaces the old D01/D02 holder, which did not fit.
 
@@ -41,6 +41,6 @@ Prusa MK4S with the HF 0.4 nozzle at JHC, PETG. Slice with the profile in the re
 ## Where your work goes
 - Work in SolidWorks if you like. Put the finished parts as STEP + STL in `cad/print/` with new names (e.g. `A20_...`), keep the old A10–A12 files.
 - Your arm's own CAD stays out of git (the hook blocks it); only your new clamp parts go in.
-- In the same commit: one line in `docs/LOG.md` (`- 2026-12-xx · Eino · what and why`), and update plan M06 and `docs/PARTS.md` if the screws change.
+- In the same commit: one line in `docs/records/LOG.md` (`- 2026-12-xx · Eino · what and why`), and update plan M06 and `docs/PARTS.md` if the screws change.
 - `git pull --rebase` before you start and before you push. Never force-push.
 - The repo is public now (all rights reserved): no emails, phone numbers or passwords in it.
