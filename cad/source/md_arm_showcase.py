@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · CAD as code: the display and clamp placed on Eino's whole arm, for viewing.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Showcase: the display and clamp A10-A12 on Eino's WHOLE arm, in his own CAD pose, for looking at (not for checks).
 
 Reads Eino's assembly STEP (cad/reference/arm_eino_step/A00_..., git-ignored) with every part in his pose, places the
@@ -34,7 +40,7 @@ import md_model as M        # noqa: E402
 ROOT = A.ROOT
 OUT = ROOT / "cad" / "assembly" / "showcase"
 VIEW = ROOT / "viewer" / "models"
-SIDE = -1          # display on the user's right (Eino, 2026-11-19); the printed A10 is base[-1]
+SIDE = -1          # display on the user's right (Eino's choice); the printed A10 is base[-1]
 EPS = 50.0         # display tilt shown: glass normal 50 deg above the bar (the pose of arm_adapter_on_bar.step)
 
 ARM_NAMES = {  # Eino's part numbers -> plain English, for the viewer and the SolidWorks tree

@@ -1,4 +1,10 @@
 #!/bin/sh
+# Mic Stand Audio Display · Git hook: after a pull, says when the environment must be set up again.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 # After a pull: say when the environment definition changed, so the setup script is run again.
 changed="$(git diff --name-only ORIG_HEAD HEAD 2>/dev/null | grep -E '^(env/|scripts/(md\.py|setup-))')"
 if [ -n "$changed" ]; then

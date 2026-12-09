@@ -1,4 +1,10 @@
-// Renders every face and settings screen with the firmware's own drawing code (firmware/mic_display/ui.h),
+// Mic Stand Audio Display · Preview renderer: runs the firmware's own ui.h on the PC and writes one picture per screen.
+// Authors: Kalev Soininen, Eino Laakso
+// LAB University of Applied Sciences · Engineering Curiosity · 2026
+// SPDX-License-Identifier: MIT
+// Engineering notes: docs/ENGINEERING.md
+//
+// Renders the face (in each state) and every settings screen with the firmware's own drawing code (firmware/mic_display/ui.h),
 // compiled on the PC. Writes one 466 x 466 PPM per screen into the folder given as the first argument, plus
 // list.txt (file name and caption per line). firmware/tools/previews.py builds this, runs it and makes the PNGs.
 #include <stdio.h>
@@ -15,7 +21,7 @@ static void shot(const char *file, const char *caption, uint32_t now, bool keepP
   uint8_t userRot = set.rot;
   if (!panelView) set.rot = 0;
   float off = pageOff; bool pg = paging;
-  settle(now);   // the needle, bars and peak at rest on the values fed in
+  settle(now);   // the level, peak and page at rest on the values fed in
   if (keepPage) { pageOff = off; paging = pg; }
   render(now);
   set.rot = userRot;
@@ -37,11 +43,10 @@ static void feed(const char *line, uint32_t now) { char b[600]; snprintf(b, size
 
 // A believable moment of speech: the same values the companion page's demo signal produces.
 static void speech(uint32_t now) {
-  feed("S,-142,-38,0,0,48000,Yeti Stereo Microphone", now - 3000);   // starts the no-signal clock
+  feed("S,-142,-38,0,0,48000,Yeti Stereo Microphone", now - 3000);   // starts the 3 s quiet clock
   feed("S,-142,-38,0,0,48000,Yeti Stereo Microphone", now - 1500);
   feed("S,-142,-38,0,0,48000,Yeti Stereo Microphone", now - 400);
   feed("S,-137,-52,0,0,48000,Yeti Stereo Microphone", now - 20);
-  feed("F,32,22,31,44,58,66,71,74,72,69,70,73,76,74,68,63,61,64,66,60,54,49,47,44,40,36,33,29,25,21,17,12,8", now - 10);
   feed("L,-184,-201,1694,2712", now - 10);
   feed("T,1794750720,120", now - 10);   // 2026-11-15 13:52:00 UTC, shown as 15:52 at UTC+2 (Finland in winter)
 }

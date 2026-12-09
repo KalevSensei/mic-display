@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · Windows Core Audio access for the PC app: devices, volume, mute and the default device.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Windows Core Audio for the mic-display PC app: list devices, read and set volume and mute, switch the default
 device. Pure comtypes, no other dependency.
 
@@ -8,6 +14,10 @@ EarTrumpet, the open-source Windows volume mixer: https://github.com/File-New-Pr
 (EarTrumpet/Interop/MMDeviceAPI/IPolicyConfig.cs and the AudioPolicyConfigFactory it ships with).
 
 Every call must run on a thread that has called comtypes.CoInitialize(); the app keeps all of it on one thread.
+
+Design note (docs/ENGINEERING.md §4): we first drove the display from the companion page only, but a browser can
+read the microphone and cannot touch Windows' mute, volumes or default devices. So the settings stayed greyed
+("Needs the PC app"), and we wrote this module to reach Core Audio directly.
 """
 import ctypes
 from ctypes import HRESULT, POINTER, Structure, Union, byref, c_float, c_uint, c_ulonglong, c_ushort, c_void_p, c_wchar_p

@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · SolidWorks script: builds the showcase assemblies from md_arm_showcase.py output.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 # Builds cad/assembly/showcase/*.SLDASM in SolidWorks from md_arm_showcase.py output (Windows PowerShell 5.1).
 # Usage: powershell -ExecutionPolicy Bypass -File cad/source/solidworks/sw_showcase.ps1 -Mode build ; then -Mode final (opens both, isometric, saves pictures).
 # Mode explode (in-model exploded view via API) is experimental: it displaced components when last tried; the exploded SLDASM is the reliable route.

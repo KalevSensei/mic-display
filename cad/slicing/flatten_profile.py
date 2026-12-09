@@ -1,3 +1,13 @@
+# Mic Stand Audio Display · Slicer profile tool: resolves one printer, print and filament profile from PrusaSlicer's vendor bundle.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
+# Usage: python flatten_profile.py <vendor bundle .ini> <out .ini> <printer> <print> <filament>
+# Design note (docs/ENGINEERING.md §8): PrusaSlicer profiles inherit from each other, so a profile name alone does not
+# say which values are used. We flatten the chain into one committed file per printer; when JHC printer 2 changed
+# from an MK4S HF0.4 to an MK3S with a 0.4 nozzle, we flattened a second profile and re-sliced instead of guessing.
 import sys, re, io
 src, out = sys.argv[1], sys.argv[2]
 sel = {'printer': sys.argv[3], 'print': sys.argv[4], 'filament': sys.argv[5]}

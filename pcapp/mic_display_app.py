@@ -1,4 +1,10 @@
-"""mic-display PC app (Windows): the display's data source in place of the companion page, and the app that makes
+# Mic Stand Audio Display · Windows PC app: measures the microphone, drives the display and makes its PC settings live.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
+"""Mic Stand Audio Display PC app (Windows): the display's data source in place of the companion page, and the app that makes
 the display's PC settings live (Mic mute, Input device, Input volume, Output device, PC volume, Output mute).
 
   scripts\\md.ps1 app              start it in the background (notification-area icon, no window)
@@ -43,6 +49,7 @@ from scipy.signal import sosfilt  # noqa: E402
 import core_audio as ca  # noqa: E402
 
 APP_NAME = "Mic display"
+AUTHORS = "Kalev Soininen & Eino Laakso"
 CLIENT = "PC app"
 PROTOCOL = 2
 VID = 0x303A                  # Espressif (ESP32-S3 native USB)
@@ -109,7 +116,12 @@ class Status:
 
 # ------------------------------------------------------------------ serial link
 class Link(threading.Thread):
-    """Owns the COM port: finds the board, opens it, reads lines, reconnects on any failure."""
+    """Owns the COM port: finds the board, opens it, reads lines, reconnects on any failure.
+
+    Design note (docs/ENGINEERING.md §5): only one program can hold a COM port, and after Windows sleep the port
+    can stay open while nothing arrives, so an open port is no proof of a live link. A write failure or 12 s
+    without the board's 5 s hello counts as dead, and a busy port is retried every 2 s with the reason shown.
+    """
 
     def __init__(self, status, on_line, on_connect, port=None):
         super().__init__(daemon=True, name="link")
@@ -371,7 +383,6 @@ class Engine(threading.Thread):
         self.stop = threading.Event()
         self.meter = Meter()
         self.link = Link(status, self.cmds.put, lambda: self.cmds.put("@connect"), port)
-        self.face = "dial"
         self.fw = ""
         self.inputs, self.outputs = [], []      # lists last sent to the board (Device objects), for C,mic / C,out
         self.sent_p = self.sent_o = None
@@ -437,14 +448,11 @@ class Engine(threading.Thread):
                 self.send_info()
                 self.send_clock()
             return
-        if key == "face":
-            self.face = arg
-            return
         if key == "pc":   # what the display's settings screens hold (firmware 0.3.1 and later)
             (log.info if line != getattr(self, "_last_pc", None) else log.debug)("board holds: %s", line)
             self._last_pc = line
             return
-        if key in ("peakhold", "reset", "perf"):
+        if key in ("face", "peakhold", "reset", "perf", "authors"):   # nothing for the PC app to do
             return
         try:
             v = int(arg)
@@ -615,10 +623,11 @@ def run_tray(engine, status, seconds):
 
     menu = pystray.Menu(
         pystray.MenuItem(lambda item: status.text()[:120], None, enabled=False),
+        pystray.MenuItem(f"by {AUTHORS}", None, enabled=False),
         pystray.MenuItem("Start with Windows", toggle, checked=lambda item: startup_enabled()),
         pystray.MenuItem("Quit", quit_),
     )
-    icon = pystray.Icon("mic-display", icon_image(GREY), f"{APP_NAME}: starting", menu)
+    icon = pystray.Icon("mic-display", icon_image(GREY), f"{APP_NAME} by {AUTHORS}: starting", menu)
 
     def refresh():
         try:

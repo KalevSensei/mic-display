@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · Environment setup on Windows.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 # One-time and after-every-pull setup on Windows. Safe to run again: it only adds or updates what changed.
 #   powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
 # Builds, outside the repo in %LOCALAPPDATA%\mic-display (override with $env:MD_HOME):

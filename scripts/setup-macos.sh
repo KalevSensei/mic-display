@@ -1,4 +1,10 @@
 #!/bin/sh
+# Mic Stand Audio Display · Environment setup on macOS.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 # One-time and after-every-pull setup on macOS. Safe to run again: it only adds or updates what changed.
 #   sh scripts/setup-macos.sh
 # Builds, outside the repo in ~/.mic-display (override with MD_HOME):

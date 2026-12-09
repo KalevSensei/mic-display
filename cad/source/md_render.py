@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · CAD as code: line renders of the printed parts.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Line renders (SVG) of the printed parts and the assembly, for review. Run after md_model.py."""
 from pathlib import Path
 import cadquery as cq

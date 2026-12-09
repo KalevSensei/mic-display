@@ -1,8 +1,15 @@
+# Mic Stand Audio Display · CAD as code: D03, the snap-in back cup for the board kept whole in Waveshare's case.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """D03: printed back cup for the Waveshare ESP32-S3-Touch-AMOLED-1.75-B unit kept whole in its own case.
 
-Why (2026-11-19, on the bench): the board came as Waveshare's "-B" (board + case). Its round glass is attached to
-the case's front ring (Kalev: "But it seems like the glass screen is attached to this outer case."), so the board
-cannot come out and D01/D02 do not apply to it. D03 keeps the whole Waveshare unit (front ring + glass + board +
+Design note (docs/ENGINEERING.md §6): we designed D01/D02 around the bare board from Waveshare's STEP model, and the
+printed shell did not fit. On the bench we found the board came as Waveshare's "-B" (board + case) and its round
+glass is glued to the case's front ring, so the board cannot come out and D01/D02 do not apply to it. Lesson: we
+had checked the fit against a model of the board, not against the part we actually owned. D03 keeps the whole Waveshare unit (front ring + glass + board +
 Waveshare's own back cover, its 3 screws left in place) and grips it in a cup: the unit pushes in from the front,
 back cover first, and 5 flexible fingers with a 45 deg lip snap over the case's front bevel. Six small crush ribs take
 up the radial play. The cup's back carries the female MI-1 dovetail, cut by md_model.mi1_female_cut() (the same code

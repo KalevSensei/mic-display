@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · CAD as code: display unit D01/D02, mounting interface MI-1 and desk foot A00.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Mic-stand display: display unit (D01 shell + D02 back) and mounting interface MI-1, desk foot A00.
 
 Frame (mm): X right and Y up as seen from the front, Z toward the viewer. Origin = screen centre.
@@ -113,7 +119,7 @@ def shell():
 
 
 # ---------------------------------------------------------------- MI-1 female side (shared by D02 and D03; never changes)
-def mi1_female_cut():
+def mi1_female_cut():   # shared by D02 and D03, so both holders carry the identical joint (docs/ENGINEERING.md §7)
     """The void cut into a display back: dovetail channel (20.00 at the floor, Z = back_z + depth; open_w at the
     back face Z = back_z) from Y = y_open to the stop at Y = y_stop, plus the detent groove across its floor."""
     zf = P["back_z"] + MI["depth"]

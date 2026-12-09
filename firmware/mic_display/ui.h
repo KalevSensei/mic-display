@@ -1,17 +1,23 @@
-// Mic-stand audio display: everything the screen shows and every touch it understands.
+// Mic Stand Audio Display · Firmware, user interface: everything the screen draws and every touch gesture.
+// Authors: Kalev Soininen, Eino Laakso
+// LAB University of Applied Sciences · Engineering Curiosity · 2026
+// SPDX-License-Identifier: MIT
+// Engineering notes: docs/ENGINEERING.md
+//
 // Plain C++ with no Arduino or hardware calls, so the same file is compiled twice:
 //   - into the firmware (mic_display.ino feeds it serial lines, touch points and the clock, and pushes the
 //     pixels), and
 //   - on the PC by firmware/tools/previews.py, which renders docs/previews/settings/*.png from this exact code.
 // Screen: 466 x 466 round AMOLED. The printed shell covers the glass outside a 424 px circle, so every
 // element stays inside radius 212 around the centre.
-// Look (owner, 2026-11-19: "make the ui cleaner call it apple style"): watchOS-like. Pure black, Apple's
+// Look: watchOS-like, so it reads at a glance from the seat. Pure black, Apple's
 // dark-mode system colours, Inter (a free look-alike of SF Pro) with tabular figures, few labels, thin ticks,
 // round caps. One face (0.4.0); a tap opens the settings, whose pages follow the finger and settle with easing.
 // Orientation: drawing and touch use logical coordinates (up = up for the user); set.rot turns them onto the
 // panel in 90 degree steps, because the CO5300 controller itself can only mirror, not rotate (Arduino_CO5300.cpp).
+// Design note: see docs/ENGINEERING.md §10.
 // Drawing works on a band of rows at a time (renderBand), so the firmware can draw into small buffers in fast
-// internal RAM and push only the rows that changed while the next band is drawn.
+// internal RAM and push only the rows that changed while the next band is drawn (docs/ENGINEERING.md §2).
 // Protocol (both directions): docs/PROTOCOL.md.
 #pragma once
 #include <stdint.h>
@@ -57,17 +63,17 @@ constexpr uint16_t rgbA(uint32_t hex, int pct) {   // a colour at pct % over bla
 // mode; secondary label #8E8E93; fills systemGray3..6 dark).
 const uint16_t BG = 0x0000, WHITE = 0xFFFF;
 const uint16_t SECOND = rgb(0x8e, 0x8e, 0x93), TERT = rgb(0x48, 0x48, 0x4a);
-const uint16_t FILL = rgb(0x2c, 0x2c, 0x2e), FILL_P = rgb(0x48, 0x48, 0x4a), FILL_D = rgb(0x1c, 0x1c, 0x1e);
-const uint32_t H_GREEN = 0x30D158, H_YELLOW = 0xFFD60A, H_ORANGE = 0xFF9F0A, H_RED = 0xFF453A, H_BLUE = 0x0A84FF, H_CYAN = 0x64D2FF;
-const uint16_t GREEN = rgbA(H_GREEN, 100), YELLOW = rgbA(H_YELLOW, 100), ORANGE = rgbA(H_ORANGE, 100), RED = rgbA(H_RED, 100);
-const uint16_t BLUE = rgbA(H_BLUE, 100), CYAN = rgbA(H_CYAN, 100);
-const uint16_t GREEN_T = rgbA(H_GREEN, 24), YELLOW_T = rgbA(H_YELLOW, 22), RED_T = rgbA(H_RED, 24);
-const uint16_t ORANGE_T = rgbA(H_ORANGE, 24), CYAN_T = rgbA(H_CYAN, 22), RED_P = rgbA(H_RED, 70);
+const uint16_t FILL = rgb(0x2c, 0x2c, 0x2e), FILL_P = rgb(0x48, 0x48, 0x4a);
+const uint32_t H_GREEN = 0x30D158, H_YELLOW = 0xFFD60A, H_RED = 0xFF453A, H_BLUE = 0x0A84FF;
+const uint16_t GREEN = rgbA(H_GREEN, 100), YELLOW = rgbA(H_YELLOW, 100), RED = rgbA(H_RED, 100), BLUE = rgbA(H_BLUE, 100);
+const uint16_t GREEN_T = rgbA(H_GREEN, 24), YELLOW_T = rgbA(H_YELLOW, 22), RED_T = rgbA(H_RED, 24), RED_P = rgbA(H_RED, 70);
 
 // ---------------------------------------------------------------- anti-aliased drawing into the band
 static inline void blend(int x, int y, uint16_t c, uint32_t a /* 0..256 */) {
   x += OX;
   if (a == 0 || x < CX0 || x >= CX1 || x < LX0 || x >= LX1 || y < LY0 || y >= LY1) return;
+  // Design note (docs/ENGINEERING.md §10): the screen came up turned the wrong way on the arm, and the CO5300
+  // driver offers no 90 degree rotation, only mirroring. So every pixel is turned here, logical -> panel.
   int qx = x, qy = y;   // logical -> panel
   switch (ROT) {
     case 1: qx = W - 1 - y; qy = x; break;
@@ -335,13 +341,12 @@ PcSide pin, pout;   // pin = microphone (P line), pout = speakers / headphones (
 // From the S line (level stream)
 float level = MIN_DB, heldPeak = MIN_DB;
 uint32_t heldAt = 0;
-int clip = 0, rec = 0, clipCount = 0;
+int clip = 0, clipCount = 0;
 long rate = 0;
 char name[64] = "";
 uint32_t lastFrame = 0, loudAt = 0, soundAt = 0;
-// L line (loudness and talk time), T line (clock), H line (who is talking to us)
-float lufsS = NAN, lufsI = NAN;
-long talkS = -1, sessionS = -1;
+// L line (short-term loudness), T line (clock), H line (who is talking to us)
+float lufsS = NAN;
 uint32_t loudnessAt = 0;
 long long clockUnix = 0;
 long clockOffMin = 0;
@@ -362,7 +367,7 @@ uint32_t lastMoveAt = 0;
 // UI
 bool inSettings = false, asleep = false, dirty = true, settingsDirty = false;
 int item = 0;
-uint32_t lastTouch = 0, resetDoneAt = 0, lastHello = 0, bootAt = 0;
+uint32_t lastTouch = 0, resetDoneAt = 0, lastHello = 0;
 const uint32_t SETTINGS_IDLE_MS = 10000, HELLO_MS = 5000;
 
 // Hooks the sketch fills in.
@@ -445,16 +450,14 @@ void onLine(char *ln, uint32_t now) {
     else if (pk >= heldPeak || now - heldAt > (uint32_t)hold * 1000) { heldPeak = pk; heldAt = now; }
     int c = atoi(f[2]);
     if (c && !clip) clipCount++;
-    clip = c; rec = atoi(f[3]); rate = atol(f[4]);
+    clip = c; rate = atol(f[4]);   // f[3] is reserved (always 0)
     strncpy(name, f[5], sizeof name - 1); name[sizeof name - 1] = 0;
     lastFrame = now;
     if (level > SILENT_DB || !loudAt) loudAt = now;   // first frame starts the 3 s clock
     if (level > SILENT_DB) soundAt = now;
     if (!was) hello(now);   // the link just came up: tell the PC side who we are and what we show
-  } else if (type == 'L' && n >= 4) {   // L,<short-term LUFS x10>,<session LUFS x10>,<talk s>,<session s>
+  } else if (type == 'L' && n >= 4) {   // L,<short-term LUFS x10>,<session LUFS x10>,<talk s>,<session s>; the face shows the first
     lufsS = dash(f[0]) ? NAN : atoi(f[0]) / 10.0f;
-    lufsI = dash(f[1]) ? NAN : atoi(f[1]) / 10.0f;
-    talkS = field(f[2]); sessionS = field(f[3]);
     loudnessAt = now;
   } else if (type == 'T' && n >= 2) {   // T,<unix seconds>,<UTC offset minutes>
     clockUnix = strtoll(f[0], nullptr, 10); clockOffMin = atol(f[1]); clockAt = now; clockValid = clockUnix > 0;
@@ -466,6 +469,8 @@ void onLine(char *ln, uint32_t now) {
 
 // ---------------------------------------------------------------- motion
 // Called once per frame before drawing: the level, peak and the page ease towards their targets.
+// Design note (docs/ENGINEERING.md §2): in 0.2.0 the level jumped 20 times a second, once per S line. Easing it
+// on every frame (up to 60 a second) made the ring move smoothly without the PC sending more data.
 // Time constants: attack 30 ms, release 80 ms (the PC already applies VU ballistics; this only fills in the
 // 50 ms between S lines so nothing jumps); a released page settles in about 0.35 s (tau 55 ms).
 float levelTarget(uint32_t now) { return live(now) ? level : MIN_DB; }
@@ -496,6 +501,9 @@ void fmtDb(float v, char *t, int size) {   // "−18" with a true minus sign; "�
   int d = (int)floorf(v + 0.5f);   // JavaScript Math.round, as the page
   if (d < 0) snprintf(t, size, "\xE2\x88\x92%d", -d); else snprintf(t, size, "%d", d);
 }
+// Design note (docs/ENGINEERING.md §3): the first clip ring sat at radius 219-231 px, under the printed shell's
+// lip (the shell shows only a 424 px circle), so it would have been invisible once mounted. Everything now stays
+// inside radius 212.
 void clipRing(uint32_t now) { if (clip && live(now)) ring(207.5f, 211.5f, 0, 360, RED); }
 void fmtLufs(float v, char *t, int size, bool tenths = true) {   // "−18.4" with a true minus sign; "−∞" below −70 or unknown
   if (isnan(v) || v < -70) { snprintf(t, size, "\xE2\x88\x92\xE2\x88\x9E"); return; }
@@ -533,16 +541,17 @@ bool clockNow(uint32_t now, char *hm, int hmSize, char *date, int dateSize, int 
 }
 
 // ---------------------------------------------------------------- the face
-// One face (owner, 2026-12-09: "make it just one super functional perfect face first no other faces"; 0.3.x had
-// eight). It answers, most important first, what a person at the mic needs in one glance:
+// One face (0.4.0; 0.3.x had eight faces to swipe through, which hid the important state behind gestures).
+// It answers, most important first, what a person at the mic needs in one glance:
 //   - top: Live (green) or Muted (red), the PC's own mute of the recording device;
 //   - ring: the level over 240 degrees, green to -18 dBFS, yellow to -6, red above, a white peak tick;
 //   - middle: the level in dB, or "Quiet" while the mic gives silence;
 //   - under it: short-term loudness (LUFS) and, once anything clipped, the clip count in red;
 //   - bottom, in the ring's gap: the time.
-// "Quiet" replaced "No signal" (0.4.0). Measured 2026-12-09 on the laptop's mic array: its noise suppression
-// sends exact digital zeros in a quiet room (2.5 s of 100 % zero samples between words), so 3 s of silence is a
-// quiet room, not a lost signal. A lost signal shows as "Waiting for PC": no level lines arrive at all.
+// Design note (docs/ENGINEERING.md §9): up to 0.3.x we showed "No signal" after 3 s below -55 dBFS, and it
+// kept appearing in a quiet room while the mic worked. We measured the laptop's mic array: its noise
+// suppression sends exact digital zeros between words (2.5 s of 100 % zero samples). Silence is therefore a
+// quiet room, so we show "Quiet"; a lost signal is when no level lines arrive at all ("Waiting for PC").
 const float RING_R0 = 184, RING_R1 = 204, RING_RM = 194, RING_CAP = 10;
 bool micMuted(uint32_t now) { return sideLive(pin, now) && pin.mute == 1; }
 void levelRing(bool off) {
@@ -715,6 +724,7 @@ void drawReset(uint32_t now, bool cur) {
   centered(F_CAP, t, C, 336, SECOND);
 }
 void drawAbout(uint32_t now) {
+  note("Kalev Soininen & Eino Laakso");   // the authors, in the note line under the title
   centered(F_CAP, "Firmware", C, 190, SECOND);
   centered(F_VALUE, FW_VERSION, C, 238, WHITE);
   centered(F_CAP, "PC link", C, 284, SECOND);
@@ -928,7 +938,11 @@ void touchUp(uint32_t now) {
 }
 
 // ---------------------------------------------------------------- timers
-void begin(uint32_t now) { bootAt = now; soundAt = now; hello(now); }
+void begin(uint32_t now) {
+  soundAt = now;
+  send("C,authors,Kalev Soininen & Eino Laakso");   // once at start-up; PC sides ignore C lines they do not know
+  hello(now);
+}
 void tick(uint32_t now) {
   if (inSettings && !paging && now - lastTouch > SETTINGS_IDLE_MS) { closeSettings(now); dirty = true; }
   if (now - lastHello >= HELLO_MS) hello(now);

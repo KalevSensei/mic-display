@@ -1,5 +1,15 @@
+# Mic Stand Audio Display · CAD as code: the MI-1 joint kit and the checker that proves a stand-side part fits D03.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """MI-1 interface kit: the one shared definition of the joint between the display holder (D03, Kalev) and any
 stand-side piece (the clamp, Eino), plus a checker that proves a stand-side part fits D03 before anyone prints.
+
+Design note (docs/ENGINEERING.md §7): once Eino redesigned the stand-side piece in SolidWorks while D03 stayed in
+CadQuery, the joint existed in two tools. We made it one definition here, exported as STEP, with a checker both of
+us run before printing, instead of comparing numbers by hand.
 
   md mi1                 writes cad/interface/ (reference rail, channel void, D03 in the MI-1 frame, two test coupons,
                          mi1_spec.json with every number)

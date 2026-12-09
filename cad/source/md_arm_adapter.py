@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · CAD as code: clamp A10-A12 for Eino's mic arm, with its fit checks.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Stand adapter #1: holds the display unit (MI-1 dovetail) on the classmate's microphone arm.
 
 Three printed parts (PETG) plus common hardware:

@@ -1,4 +1,10 @@
 #!/bin/sh
+# Mic Stand Audio Display · Git hook: every commit carries a log line and no contact details, secrets or oversized files.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 # mic-display pre-commit: the repo is the project's memory, so every commit carries its own LOG line.
 # Installed by the setup scripts (git config core.hooksPath .githooks). Never bypass with --no-verify.
 fail=0

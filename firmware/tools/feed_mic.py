@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · Bench test tool: streams the PC microphone's level to the board over USB, no browser needed.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Headless board test: feed the display the PC's real microphone level over USB, no browser needed.
 
 Speaks the PC side of docs/PROTOCOL.md (H, T, P and S lines at 20 per second) from the default input device

@@ -1,3 +1,9 @@
+// Mic Stand Audio Display · SolidWorks helper: builds the showcase assemblies through the SolidWorks API.
+// Authors: Kalev Soininen, Eino Laakso
+// LAB University of Applied Sciences · Engineering Curiosity · 2026
+// SPDX-License-Identifier: MIT
+// Engineering notes: docs/ENGINEERING.md
+//
 using System;
 using System.IO;
 using System.Collections.Generic;

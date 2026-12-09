@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · Project command line: setup check, CAD, slicing, firmware build and flash, previews, PC app.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """mic-display project tool: one command line for every build step, the same on Windows and macOS.
 
 Run it through the wrapper for your OS (it picks the project's own Python):

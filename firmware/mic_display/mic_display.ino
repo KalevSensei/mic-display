@@ -1,6 +1,12 @@
-// Mic-stand audio display: Waveshare ESP32-S3-Touch-AMOLED-1.75 (466 x 466 round AMOLED, CO5300 over QSPI,
+// Mic Stand Audio Display · Firmware, hardware layer: screen, touch, USB serial, saved settings and the two-core frame pipeline.
+// Authors: Kalev Soininen, Eino Laakso
+// LAB University of Applied Sciences · Engineering Curiosity · 2026
+// SPDX-License-Identifier: MIT
+// Engineering notes: docs/ENGINEERING.md
+//
+// Board: Waveshare ESP32-S3-Touch-AMOLED-1.75 (466 x 466 round AMOLED, CO5300 over QSPI,
 // CST9217 capacitive touch on I2C).
-// Shows only what the PC can read (owner, 2026-11-14: no light sensor). One face (0.4.0): Live/Muted, the level
+// Shows only what the PC can read (no sensors on the mic). One face (0.4.0): Live/Muted, the level
 // ring, the level in dB or "Quiet", loudness, clips, the time. A tap opens the settings app (pages follow the
 // finger; Done, a swipe down or 10 s without touch goes back). The picture is turned in software so it stands
 // upright with the USB-C cable leaving at the bottom (Settings > Orientation changes it).
@@ -8,18 +14,18 @@
 // every gesture is in ui.h, which firmware/tools/previews.py also compiles on the PC to render
 // docs/previews/settings/.
 //
-// Frame pipeline (2026-11-19, owner: "is it possible to make kmore responsive"). Until 0.2.0 the whole
-// 466 x 466 picture was drawn into PSRAM and all 434 KB sent over QSPI on every redraw, at most 25 a second.
-// Now, per frame:
-//   1. ui.h eases the needle, peak, bars and the page towards their targets (md::animate),
+// Frame pipeline. Design note (docs/ENGINEERING.md §2): in 0.2.0 we drew the whole 466 x 466 picture into
+// PSRAM and sent all 434 KB over QSPI on every redraw, one step after the other: at most 25 frames a second, and
+// the needle visibly stepped. Most rows do not change between frames, so since 0.3.0, per frame:
+//   1. ui.h eases the level, the peak tick and the page towards their targets (md::animate),
 //   2. this core (the Arduino loop, core 1) draws the screen in 8 bands of 60 rows, alternately into two
 //      small buffers in internal RAM (no PSRAM),
 //   3. each row gets a 32-bit hash; only rows whose hash changed since the last frame are sent, as full-width
 //      runs that start on an even row and have an even height (the CO5300 window is set per run),
 //   4. a task on the other core (core 0) sends band k over QSPI while this core draws band k+1.
-// Frames run up to 60 a second while something moves (needle, page, settling), on news otherwise, and twice
+// Frames run up to 60 a second while something moves (level, page, settling), on news otherwise, and twice
 // a second at rest (clock, timeouts). Every 5 s the board sends C,perf,<render_ms>,<push_ms>,<fps>,<rows>
-// (docs/PROTOCOL.md), so the real numbers can be read on the PC.
+// (docs/PROTOCOL.md), so the real numbers can be read on the PC: measured 51-59 fps on the board.
 // QSPI clock: 40 MHz, the default of Waveshare's GFX copy (ESP32QSPI_FREQUENCY in
 // examples/arduino/libraries/GFX_Library_for_Arduino/src/databus/Arduino_ESP32QSPI.h), which their Arduino
 // demos use. Not raised by default: the board's display pins (GPIO 4-7, 12, 38) are not the ESP32-S3's SPI2
@@ -40,7 +46,9 @@
 // The display needs no power-chip step: Waveshare's display demos never touch the AXP2101 (its default rails
 // power the panel), so this sketch does not either.
 //
-// Build (docs/records/PLAN.md M03 has the beginner steps):
+// Build (docs/records/PLAN.md M03 has the beginner steps). Design note (docs/ENGINEERING.md §1): the GFX library
+// from the Arduino Library Manager (1.6.4) did not compile on esp32 core 3.3.10; Waveshare's bundled copy of the
+// same version carries the fix, so the setup scripts pin that copy by commit (env/pins.json).
 //   esp32 core 3.3.10 (Espressif), board "ESP32S3 Dev Module", Flash Size 16MB, Partition Scheme
 //   "16M Flash (3MB APP/9.9MB FATFS)", PSRAM "OPI PSRAM", USB CDC On Boot "Enabled".
 //   Libraries, both Waveshare's bundled copies from examples/arduino/libraries in Waveshare's repository:
@@ -124,7 +132,7 @@ void loadSettings() {
   md::set.brightness = prefs.getUChar("bright", 80);
   md::set.sleepIdx = prefs.getUChar("sleep", 2);
   md::set.peakIdx = prefs.getUChar("peak", 1);
-  md::set.rot = prefs.getUChar("rot", 1);   // 1 = USB-C down, as D03 holds it on the arm
+  md::set.rot = prefs.getUChar("rot", 1);   // 1 = USB-C down, as D03 holds it on the arm (docs/ENGINEERING.md §10)
   prefs.end();
   if (md::set.brightness < 10 || md::set.brightness > 100) md::set.brightness = 80;
   if (md::set.sleepIdx > 3) md::set.sleepIdx = 2;
@@ -181,7 +189,7 @@ void setup() {
     touch.setMirrorXY(true, true);
     pinMode(TP_INT, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(TP_INT), onTouchIrq, FALLING);
-  } else Serial.println("touch init failed: the faces still work, the settings app cannot open");
+  } else Serial.println("touch init failed: the face still works, the settings app cannot open");
   xTaskCreatePinnedToCore(pushTask, "push", 4096, nullptr, 2, nullptr, 0);   // core 0 is free: no Wi-Fi in use
   md::sendLine = sendLine;
   md::onBrightness = setBrightness;
@@ -220,6 +228,7 @@ static inline uint32_t hashRow(const uint16_t *p) {   // FNV-1a over the row's 2
   return h;
 }
 uint32_t renderUs = 0, frames = 0;
+// One frame: draw band by band, hash every row pair, queue only the changed runs for core 0 (ENGINEERING.md §2).
 void drawFrame(uint32_t now) {
   uint32_t t = micros();
   md::animate(now);

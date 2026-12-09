@@ -1,3 +1,9 @@
+# Mic Stand Audio Display · CAD as code: dimensioned drawings and a render of the clamp A10-A12.
+# Authors: Kalev Soininen, Eino Laakso
+# LAB University of Applied Sciences · Engineering Curiosity · 2026
+# SPDX-License-Identifier: MIT
+# Engineering notes: docs/ENGINEERING.md
+#
 """Dimensioned drawing (PDF, 4 sheets A3) and shaded render (PNG) of stand adapter #1 (md_arm_adapter.py).
 
 Run after md_arm_adapter.py:  scripts/md.ps1 drawing  (Windows)  or  scripts/md.sh drawing  (macOS)
