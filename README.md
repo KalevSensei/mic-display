@@ -40,7 +40,7 @@ Set up by hand instead: Windows `powershell -ExecutionPolicy Bypass -File script
 - `docs/WIRING.md`: every wire, pin by pin (basic build; the upgraded board needs none).
 
 ## Licence and authorship
-Public so course staff can read it and check who wrote what and when; the git history (every commit dated and signed by its author's GitHub account) is the record. Not open source: all rights reserved, see `LICENSE`. Third-party pieces and their licences: `NOTICE.md`.
+Open source: MIT for the software, CC BY 4.0 for CAD models, drawings and documents, © 2026 Kalev Soininen and Eino Laakso (`LICENSE`). The git history (every commit dated and made from its author's GitHub account) is the record of who wrote what and when. Third-party pieces and their licences: `NOTICE.md`.
 
 ### Where the software is
 | What | Source |

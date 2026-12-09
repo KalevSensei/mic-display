@@ -1,19 +1,44 @@
 mic-display
-Copyright (c) 2026 Kalev Soininen and Eino Laakso. All rights reserved.
+Copyright (c) 2026 Kalev Soininen and Eino Laakso
 
-This repository is published so that anyone, in particular the course staff
-assessing it, can read the source code, CAD, drawings and documents and check
-who wrote them and when (the full git history is the record of authorship).
+This repository is open source under two licences, chosen by the kind of file:
 
-It is NOT open source. No licence is granted to copy, modify, distribute,
-sublicense, sell, manufacture or otherwise use any part of this repository,
-in whole or in part, without the prior written permission of the copyright
-holders. Reading the files on GitHub, and cloning the repository solely to
-read, build or run it for the purpose of assessing the project, is permitted.
+1. Software: MIT License (below)
+   firmware/, pcapp/, companion/, scripts/, env/, cad/source/,
+   cad/slicing/*.py, .githooks/, .claude/hooks/, and every other source file
+   or script.
 
-Third-party material included in this repository stays under its own licence
-and is listed in NOTICE.md; nothing in this file changes those licences.
+2. Designs and documents: Creative Commons Attribution 4.0 International
+   (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode)
+   CAD models and print files (cad/ except cad/source/ and the scripts in
+   cad/slicing/), drawings (cad/drawings/), documentation (README.md,
+   AGENTS.md, docs/, including docs/previews/) and the report (report/).
+   Attribute as: "mic-display by Kalev Soininen and Eino Laakso, CC BY 4.0".
 
-THE CONTENTS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THESE CONTENTS.
+Third-party material keeps its own licence and is listed in NOTICE.md (for
+example the Inter typeface under the SIL Open Font License 1.1, and the
+print-profile values from PrusaSlicer). Nothing in this file changes those
+licences.
+
+-------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 Kalev Soininen and Eino Laakso
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
