@@ -1,10 +1,18 @@
 <!doctype html>
+<!--
+  Mic Stand Audio Display · Companion web page: measures the microphone in the browser and drives the display over Web Serial.
+  Authors: Kalev Soininen, Eino Laakso
+  LAB University of Applied Sciences · Engineering Curiosity · 2026
+  SPDX-License-Identifier: MIT
+  Engineering notes: docs/ENGINEERING.md
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Mic Display</title>
+<meta name="author" content="Kalev Soininen, Eino Laakso">
+<title>Mic Stand Audio Display</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
@@ -23,23 +31,13 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
   body { font: 17px/1.41 Inter, -apple-system, system-ui, sans-serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 16px 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 16px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
   @media (min-width: 900px) { .wrap { grid-template-columns: 480px minmax(0, 1fr); gap: 48px; align-items: start; } .hero { position: sticky; top: 40px; } }
-  h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 32px; font-weight: 700; text-wrap: balance; }
+  h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; margin: 0; font-weight: 700; text-wrap: balance; justify-self: start; }
   .hero { display: grid; justify-items: center; gap: 20px; }
   .device { width: min(420px, 100%); aspect-ratio: 1; border-radius: 50%; padding: 12px; background: var(--bezel); box-shadow: var(--shadow); }
-  canvas#dial { width: 100%; height: 100%; border-radius: 50%; display: block; background: #000; touch-action: pan-y; cursor: grab; }
-  canvas#dial.locked { cursor: default; }
-  .pager { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; width: min(420px, 100%); }
-  .face-name { text-align: center; font-weight: 600; font-size: 17px; }
-  .dots { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
-  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--tert); }
-  .dots i.on { background: var(--text); }
-  .hint { color: var(--second); font-size: 15px; text-align: center; margin: 0; min-height: 21px; }
-  .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--fill); color: var(--text); display: grid; place-items: center; cursor: pointer; }
-  .icon-btn:hover { background: var(--fill-p); }
-  .icon-btn[disabled] { opacity: .35; cursor: default; }
-  .icon-btn svg { width: 18px; height: 18px; }
+  canvas#dial { width: 100%; height: 100%; border-radius: 50%; display: block; background: #000; }
+  .hint { color: var(--second); font-size: 15px; text-align: center; margin: 0; }
   .group { margin: 0 0 32px; }
   .group h2 { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--second); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 8px 16px; }
   .card { background: var(--card); border-radius: 12px; overflow: hidden; }
@@ -51,7 +49,7 @@
   .btn-primary { background: var(--accent); color: var(--accent-text); }
   .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
   .btn[disabled] { opacity: .45; cursor: default; }
-  .btn:focus-visible, .icon-btn:focus-visible, select:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .btn:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 16px; min-height: 48px; border-top: 1px solid var(--sep); }
   .field label { color: var(--text); }
   select { width: 100%; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--second); font: inherit; text-align: right; text-align-last: right; cursor: pointer; }
@@ -67,19 +65,15 @@
   .err { color: var(--red); }
   .note { font-size: 15px; color: var(--second); margin: 12px 0 0; }
   .note:empty { display: none; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: var(--second); font-size: 15px; }
 </style>
 </head>
 <body>
 <main class="wrap">
   <section class="hero" aria-label="Display preview">
-    <h1 style="justify-self: start; margin-bottom: 8px">Mic Display</h1>
-    <div class="device"><canvas id="dial" width="932" height="932" tabindex="0" aria-label="The stand display's face, live"></canvas></div>
-    <div class="pager">
-      <button class="icon-btn" id="prev" aria-label="Previous face"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5 5.5 9l5.5 5.5"/></svg></button>
-      <div><div class="face-name" id="faceName">Dial</div><div class="dots" id="dots" aria-hidden="true"></div></div>
-      <button class="icon-btn" id="next" aria-label="Next face"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5 12.5 9 7 14.5"/></svg></button>
-    </div>
-    <p class="hint" id="faceNote">Swipe the face, or the display itself once it is connected.</p>
+    <h1>Mic Stand Audio Display</h1>
+    <div class="device"><canvas id="dial" width="932" height="932" aria-label="The stand display's face, live"></canvas></div>
+    <p class="hint">The same face the display draws, from the same numbers.</p>
   </section>
   <section>
     <div class="group">
@@ -119,38 +113,32 @@
     </div>
   </section>
 </main>
+<footer>Mic Stand Audio Display, by Kalev Soininen &amp; Eino Laakso · LAB University of Applied Sciences, Engineering Curiosity, 2026 · MIT licence</footer>
 <script>
 'use strict';
-// The display's firmware (firmware/mic_display/ui.h) draws the same faces on its 466 px glass; this page draws
-// them in the same 466 px coordinates. Protocol between the two: docs/PROTOCOL.md.
+// The display's firmware (firmware/mic_display/ui.h, drawFace) draws one face on its 466 px glass; this page draws
+// the same face in the same 466 px coordinates, so the preview and the glass match. Protocol: docs/PROTOCOL.md.
 
 // ---------- shared design (the same numbers as ui.h) ----------
 const W = 466, C = 233, RAD = Math.PI / 180;
 const MIN_DB = -60, MAX_DB = 0, A0 = 150, A1 = 390, Z_YELLOW = -18, Z_RED = -6;
+const SILENT_DB = -55;   // below this for 3 s = "Quiet"; also the floor for talk time (same rule as the firmware)
 const dbToDeg = (db) => A0 + (Math.max(MIN_DB, Math.min(MAX_DB, db)) - MIN_DB) / (MAX_DB - MIN_DB) * (A1 - A0);
-const dbT = (db) => (Math.max(MIN_DB, Math.min(MAX_DB, db)) - MIN_DB) / (MAX_DB - MIN_DB);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const tint = (hex, pct) => { const n = parseInt(hex.slice(1), 16); return `rgb(${((n >> 16) & 255) * pct / 100 | 0},${((n >> 8) & 255) * pct / 100 | 0},${(n & 255) * pct / 100 | 0})`; };
-const COL = { white: '#ffffff', second: '#8e8e93', tert: '#48484a', fill: '#2c2c2e', fillD: '#1c1c1e',
-  green: '#30d158', yellow: '#ffd60a', orange: '#ff9f0a', red: '#ff453a', blue: '#0a84ff', cyan: '#64d2ff' };
-Object.assign(COL, { greenT: tint(COL.green, 24), yellowT: tint(COL.yellow, 22), redT: tint(COL.red, 24), orangeT: tint(COL.orange, 24), cyanT: tint(COL.cyan, 22) });
+const COL = { white: '#ffffff', second: '#8e8e93', tert: '#48484a', fill: '#2c2c2e', green: '#30d158', yellow: '#ffd60a', red: '#ff453a' };
+Object.assign(COL, { greenT: tint(COL.green, 24), yellowT: tint(COL.yellow, 22), redT: tint(COL.red, 24) });
 const FAMILY = 'Inter, -apple-system, system-ui, sans-serif';
-const F = { mini: `600 17px ${FAMILY}`, cap: `500 22px ${FAMILY}`, body: `500 30px ${FAMILY}`, title: `600 34px ${FAMILY}`,
-  value: `600 50px ${FAMILY}`, num: `600 76px ${FAMILY}`, huge: `500 104px ${FAMILY}`, giant: `500 156px ${FAMILY}` };
-// Faces: ids as the board's C,face line; ORDER = the swipe order on the display.
-const ORDER = ['dial', 'rings', 'big', 'modular', 'bars', 'loudness', 'talk', 'clock'];
-const NAMES = { dial: 'Dial', rings: 'Rings', big: 'Big number', modular: 'Modular', bars: 'Frequency bars', loudness: 'Loudness', talk: 'Talk time', clock: 'Clock' };
+const F = { cap: `500 22px ${FAMILY}`, body: `500 30px ${FAMILY}`, title: `600 34px ${FAMILY}`, value: `600 50px ${FAMILY}`, huge: `500 104px ${FAMILY}` };
 const MINUS = '−';
 
 // ---------- drawing primitives (mirror ui.h) ----------
 const px = (r, a) => C + Math.cos(a * RAD) * r, py = (r, a) => C + Math.sin(a * RAD) * r;
-function arcSeg(ctx, cx, cy, ri, ro, a0, a1, col, cap = 'butt') {
-  if (a1 <= a0 && cap === 'butt') return;
-  ctx.strokeStyle = col; ctx.lineWidth = ro - ri; ctx.lineCap = cap;
-  ctx.beginPath(); ctx.arc(cx, cy, (ri + ro) / 2, a0 * RAD, Math.max(a0, a1) * RAD); ctx.stroke(); ctx.lineCap = 'butt';
+function arcSeg(ctx, cx, cy, ri, ro, a0, a1, col) {
+  if (a1 <= a0) return;
+  ctx.strokeStyle = col; ctx.lineWidth = ro - ri; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.arc(cx, cy, (ri + ro) / 2, a0 * RAD, a1 * RAD); ctx.stroke();
 }
 const ring = (ctx, ri, ro, a0, a1, col) => arcSeg(ctx, C, C, ri, ro, a0, a1, col);
-const roundArc = (ctx, ri, ro, a0, a1, col) => arcSeg(ctx, C, C, ri, ro, a0, a1, col, 'round');
 function disc(ctx, x, y, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
 function line(ctx, ax, ay, bx, by, hw, round, col) {
   ctx.strokeStyle = col; ctx.lineWidth = hw * 2; ctx.lineCap = round ? 'round' : 'butt';
@@ -174,204 +162,77 @@ function iconMic(ctx, cx, cy, col) {
   line(ctx, cx, cy + 21, cx, cy + 30, 1.75, false, col);
   line(ctx, cx - 10, cy + 30, cx + 10, cy + 30, 1.75, true, col);
 }
+function iconSlash(ctx, cx, cy, col, under) {
+  line(ctx, cx - 26, cy - 28, cx + 26, cy + 28, 6.5, true, under);
+  line(ctx, cx - 26, cy - 28, cx + 26, cy + 28, 2.75, true, col);
+}
 
-// ---------- faces (mirror ui.h) ----------
+// ---------- the face (mirrors ui.h drawFace, firmware 0.4.0) ----------
 const zoneCol = (db) => db > Z_RED ? COL.red : db > Z_YELLOW ? COL.yellow : COL.green;
 const fmtDb = (v) => v <= MIN_DB ? MINUS + '∞' : (Math.round(v) < 0 ? MINUS + -Math.round(v) : String(Math.round(v)));
 const fmtLufs = (v, tenths = true) => (v == null || isNaN(v) || v < -70) ? MINUS + '∞'
   : (Math.round(v * (tenths ? 10 : 1)) < 0 ? MINUS : '') + (tenths ? (Math.abs(Math.round(v * 10)) / 10).toFixed(1) : String(Math.abs(Math.round(v))));
 const fmtDur = (s) => s == null || s < 0 ? '–:––' : s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-function clipRing(ctx, s) { if (s.clip && s.live) ring(ctx, 207.5, 211.5, 0, 360, COL.red); }
-function prelude(ctx, s) {
-  clipRing(ctx, s);
-  if (!s.live) { iconMic(ctx, C, C - 34, COL.tert); textC(ctx, 'Waiting for PC', C, C + 50, F.body, COL.second); return false; }
-  return true;
-}
-function levelNumber(ctx, s, font, y, col = COL.white) {
-  if (s.silent) { textC(ctx, 'No signal', C, y - 10, F.title, COL.yellow); return; }
-  textC(ctx, fmtDb(s.level), C, y, font, col);
-}
-function levelBar(ctx, s, x0, x1, y, hw) {
-  line(ctx, x0, y, x1, y, hw, true, COL.fill);
-  const span = x1 - x0, xe = x0 + span * dbT(s.needle);
-  if (s.needle > MIN_DB + 0.2) {
-    const xy = x0 + span * dbT(Z_YELLOW), xr = x0 + span * dbT(Z_RED);
-    line(ctx, x0, y, Math.min(xe, xy), y, hw, true, COL.green);
-    if (xe > xy) line(ctx, xy, y, Math.min(xe, xr), y, hw, true, COL.yellow);
-    if (xe > xr) line(ctx, xr, y, xe, y, hw, true, COL.red);
+const R0 = 184, R1 = 204, RM = 194, CAP = 10;
+function levelRing(ctx, s, off) {
+  if (off) {   // muted or no PC: one dim track, nothing lit
+    ring(ctx, R0, R1, A0, A1, COL.fill);
+    disc(ctx, px(RM, A0), py(RM, A0), CAP, COL.fill); disc(ctx, px(RM, A1), py(RM, A1), CAP, COL.fill);
+    return;
   }
-  if (s.peak > MIN_DB) { const xp = x0 + span * dbT(s.peak); line(ctx, xp, y - hw - 5, xp, y + hw + 5, 1.5, true, s.peak > Z_RED ? COL.red : COL.white); }
-}
-function scaleArc(ctx, t, track, col) { roundArc(ctx, 194, 206, A0, A1, track); if (t > 0.003) roundArc(ctx, 194, 206, A0, A0 + clamp01(t) * (A1 - A0), col); }
-
-function drawDial(ctx, s) {
-  if (!prelude(ctx, s)) return;
-  ring(ctx, 192, 204, dbToDeg(MIN_DB), dbToDeg(Z_YELLOW), COL.greenT);
-  ring(ctx, 192, 204, dbToDeg(Z_YELLOW), dbToDeg(Z_RED), COL.yellowT);
-  ring(ctx, 192, 204, dbToDeg(Z_RED), dbToDeg(MAX_DB), COL.redT);
+  ring(ctx, R0, R1, dbToDeg(MIN_DB), dbToDeg(Z_YELLOW), COL.greenT);
+  ring(ctx, R0, R1, dbToDeg(Z_YELLOW), dbToDeg(Z_RED), COL.yellowT);
+  ring(ctx, R0, R1, dbToDeg(Z_RED), dbToDeg(MAX_DB), COL.redT);
   const lit = s.needle > MIN_DB + 0.2;
-  disc(ctx, px(198, A0), py(198, A0), 6, lit ? COL.green : COL.greenT);
-  disc(ctx, px(198, A1), py(198, A1), 6, COL.redT);
+  disc(ctx, px(RM, A0), py(RM, A0), CAP, lit ? COL.green : COL.greenT);
+  disc(ctx, px(RM, A1), py(RM, A1), CAP, COL.redT);
   if (lit) {
-    ring(ctx, 192, 204, A0, dbToDeg(Math.min(s.needle, Z_YELLOW)), COL.green);
-    if (s.needle > Z_YELLOW) ring(ctx, 192, 204, dbToDeg(Z_YELLOW), dbToDeg(Math.min(s.needle, Z_RED)), COL.yellow);
-    if (s.needle > Z_RED) ring(ctx, 192, 204, dbToDeg(Z_RED), dbToDeg(s.needle), COL.red);
-    disc(ctx, px(198, dbToDeg(s.needle)), py(198, dbToDeg(s.needle)), 6, zoneCol(s.needle));
+    ring(ctx, R0, R1, A0, dbToDeg(Math.min(s.needle, Z_YELLOW)), COL.green);
+    if (s.needle > Z_YELLOW) ring(ctx, R0, R1, dbToDeg(Z_YELLOW), dbToDeg(Math.min(s.needle, Z_RED)), COL.yellow);
+    if (s.needle > Z_RED) ring(ctx, R0, R1, dbToDeg(Z_RED), dbToDeg(s.needle), COL.red);
+    disc(ctx, px(RM, dbToDeg(s.needle)), py(RM, dbToDeg(s.needle)), CAP, zoneCol(s.needle));
   }
-  for (let db = -60; db <= 0; db += 2) { const major = db % 10 === 0; radial(ctx, major ? 164 : 172, 184, dbToDeg(db), major ? 1.4 : 0.8, false, major ? COL.second : COL.tert); }
-  [-40, -20, 0].forEach(   // no -60: the needle rests there in silence
-(db) => { const a = dbToDeg(db); textC(ctx, db ? MINUS + -db : '0', px(140, a), py(140, a) + 8, F.cap, COL.second); });
-  if (s.peak > MIN_DB) radial(ctx, 186, 209, dbToDeg(s.peak), 1.6, true, s.peak > Z_RED ? COL.red : COL.white);
-  const a = dbToDeg(s.needle);
-  line(ctx, px(-18, a), py(-18, a), px(178, a), py(178, a), 2.2, true, COL.orange);
-  disc(ctx, C, C, 10, COL.orange); disc(ctx, C, C, 4, '#000');
-  levelNumber(ctx, s, F.num, C + 112);
-  if (!s.silent) textC(ctx, 'dB', C, C + 146, F.cap, COL.second);
-  if (s.clips) textC(ctx, `${s.clips} clip${s.clips === 1 ? '' : 's'}`, C, C + 176, F.cap, COL.red);
+  if (s.peakS > MIN_DB + 0.2) radial(ctx, R0 - 5, R1 + 4, dbToDeg(s.peakS), 1.6, true, s.peakS > Z_RED ? COL.red : COL.white);
 }
-function drawRings(ctx, s) {   // outer = level, middle = held peak, inner = talk time's share of the session
-  if (!prelude(ctx, s)) return;
-  const talk = s.session > 0 ? s.talk / s.session : 0;
-  for (const [ri, ro, t, col, track] of [[170, 204, dbT(s.needle), COL.green, COL.greenT], [130, 164, dbT(s.peak), COL.orange, COL.orangeT], [90, 124, talk, COL.cyan, COL.cyanT]]) {
-    ring(ctx, ri, ro, 0, 360, track);
-    roundArc(ctx, ri, ro, -90, -90 + 360 * clamp01(t) * 0.999, col);
+function statusWord(ctx, word, col) {   // a dot and a word, centred together
+  const x = C - (tw(ctx, word, F.body) + 20) / 2;
+  disc(ctx, x + 6, 112, 6, col);
+  textL(ctx, word, x + 20, 122, F.body, col);
+}
+function drawFace(ctx, s) {
+  if (s.clip && s.live) ring(ctx, 207.5, 211.5, 0, 360, COL.red);
+  const d = new Date();
+  textC(ctx, `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, C, 404, F.body, COL.second);
+  if (!s.live) {
+    levelRing(ctx, s, true);
+    iconMic(ctx, C, C - 24, COL.tert);
+    textC(ctx, 'Waiting for PC', C, C + 56, F.body, COL.second);
+    return;
   }
-  levelNumber(ctx, s, F.num, C + 27);
-}
-function drawBig(ctx, s) {
-  if (!prelude(ctx, s)) return;
-  if (s.silent) textC(ctx, 'No signal', C, C + 18, F.value, COL.yellow);
-  else {
-    textC(ctx, fmtDb(s.level), C, C + 52, F.giant, s.level > Z_RED ? COL.red : s.level > Z_YELLOW ? COL.yellow : COL.white);
-    textC(ctx, 'dBFS', C, C + 92, F.cap, COL.second);
+  levelRing(ctx, s, s.muted);
+  statusWord(ctx, s.muted ? 'Muted' : 'Live', s.muted ? COL.red : COL.green);
+  if (s.muted) {   // a browser cannot read the Windows mute, so the page never gets here; kept to match ui.h
+    iconMic(ctx, C, C - 10, COL.red); iconSlash(ctx, C, C - 8, COL.red, '#000');
+    textC(ctx, 'Tap to unmute', C, C + 62, F.cap, COL.second);
+    return;
   }
-  levelBar(ctx, s, C - 92, C + 92, C + 132, 4);
+  if (s.silent) textC(ctx, 'Quiet', C, C + 18, F.value, COL.second);
+  else numUnit(ctx, fmtDb(s.level), F.huge, 'dB', F.title, C + 34, s.level > Z_RED ? COL.red : COL.white, COL.second, 8);
+  if (!isNaN(s.lufsS) && s.lufsS >= -70) textC(ctx, `${fmtLufs(s.lufsS, false)} LUFS`, C, C + 88, F.cap, COL.second);
+  if (s.clips) textC(ctx, `${s.clips} clip${s.clips === 1 ? '' : 's'}`, C, C + 120, F.cap, COL.red);
 }
-function complication(ctx, cx, cy, t, col, value, vcol, unit) {
-  arcSeg(ctx, cx, cy, 36, 40, 0, 360, COL.fill);
-  if (t > 0.003) arcSeg(ctx, cx, cy, 36, 40, -90, -90 + 360 * clamp01(t), col);
-  textC(ctx, value, cx, cy + 8, F.body, vcol);
-  textC(ctx, unit, cx, cy + 27, F.mini, COL.second);
-}
-function drawModular(ctx, s) {
-  clipRing(ctx, s);
-  const d = new Date(), hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  textC(ctx, hm, C, 118, F.value, COL.white);
-  if (!s.live) { textC(ctx, 'Waiting for PC', C, C + 30, F.body, COL.second); return; }
-  if (s.silent) textC(ctx, 'No signal', C, 228, F.title, COL.yellow);
-  else numUnit(ctx, fmtDb(s.level), F.num, 'dB', F.cap, 236, COL.white, COL.second);
-  levelBar(ctx, s, C - 128, C + 128, 264, 6);
-  const r = s.rate ? (s.rate / 1000).toFixed(s.rate % 1000 ? 1 : 0) : '–';
-  complication(ctx, C - 100, 352, s.rate ? 1 : 0, COL.blue, r, COL.white, 'kHz');
-  complication(ctx, C, 352, s.clips ? 1 : 0, COL.red, String(s.clips), s.clips ? COL.red : COL.white, s.clips === 1 ? 'clip' : 'clips');
-  complication(ctx, C + 100, 352, isNaN(s.lufsS) ? 0 : (s.lufsS + 50) / 50, COL.green, fmtLufs(s.lufsS, false), COL.white, 'LUFS');
-}
-function drawBars(ctx, s) {   // bass lower left, over the top, treble lower right
-  if (!prelude(ctx, s)) return;
-  const n = s.bands.length || 32, slot = (A1 - A0) / n, r0 = 124, len = 76;
-  for (let i = 0; i < n; i++) {
-    const a = A0 + (i + 0.5) * slot, v = clamp01((s.bands[i] || 0) / 100);
-    radial(ctx, r0, r0 + len, a, 3.5, true, COL.fillD);
-    radial(ctx, r0, r0 + len * v, a, 3.5, true, v > 0.88 ? COL.red : v > 0.70 ? COL.yellow : COL.green);
-  }
-  levelNumber(ctx, s, F.num, C + 27);
-}
-function drawLoudness(ctx, s) {   // short-term LUFS big, the session's integrated loudness as a line and a white dot
-  if (!prelude(ctx, s)) return;
-  scaleArc(ctx, isNaN(s.lufsS) ? 0 : (s.lufsS + 50) / 50, COL.greenT, COL.green);
-  if (!isNaN(s.lufsI) && s.lufsI >= -50) {
-    const a = A0 + (Math.min(0, s.lufsI) + 50) / 50 * (A1 - A0);
-    disc(ctx, px(200, a), py(200, a), 9, '#000'); disc(ctx, px(200, a), py(200, a), 6.5, COL.white);
-  }
-  textC(ctx, fmtLufs(s.lufsS), C, C + 36, F.huge, COL.white);
-  textC(ctx, 'LUFS', C, C + 72, F.cap, COL.second);
-  const lab = 'Session ', v = fmtLufs(s.lufsI), w = tw(ctx, lab, F.body) + tw(ctx, v, F.body);
-  const x = textL(ctx, lab, C - w / 2, C + 122, F.body, COL.second); textL(ctx, v, x, C + 122, F.body, COL.white);
-}
-function drawTalk(ctx, s) {   // time with the voice above the silence floor; the arc = share of the session
-  if (!prelude(ctx, s)) return;
-  scaleArc(ctx, s.session > 0 ? s.talk / s.session : 0, COL.cyanT, COL.cyan);
-  textC(ctx, fmtDur(s.talk), C, C + 36, s.talk >= 3600 ? F.num : F.huge, COL.white);
-  textC(ctx, `of ${fmtDur(s.session)}`, C, C + 80, F.body, COL.second);
-  const talking = !s.silent && s.level > SILENT_DB, w = talking ? 'Talking' : 'Quiet', x = C - (tw(ctx, w, F.cap) + 16) / 2;
-  disc(ctx, x + 5, C + 121, 5, talking ? COL.green : COL.tert);
-  textL(ctx, w, x + 16, C + 128, F.cap, talking ? COL.green : COL.second);
-}
-function drawClock(ctx, s) {   // 60 ticks, the second in orange
-  clipRing(ctx, s);
-  const d = new Date(), sec = d.getSeconds();
-  for (let i = 0; i < 60; i++) {
-    if (i === sec) continue;
-    const five = i % 5 === 0;
-    radial(ctx, five ? 186 : 194, 205, -90 + i * 6, five ? 1.5 : 0.8, false, five ? (i < sec ? COL.white : COL.second) : (i < sec ? COL.second : COL.tert));
-  }
-  radial(ctx, 180, 205, -90 + sec * 6, 2, true, COL.orange);
-  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  textC(ctx, `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`, C, C - 74, F.body, COL.orange);
-  textC(ctx, `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, C, C + 38, F.huge, COL.white);
-  if (s.live) levelBar(ctx, s, C - 64, C + 64, C + 96, 4);
-}
-const DRAW = { dial: drawDial, rings: drawRings, big: drawBig, modular: drawModular, bars: drawBars, loudness: drawLoudness, talk: drawTalk, clock: drawClock };
 
 // ---------- state ----------
 const $ = (id) => document.getElementById(id);
-const SILENT_DB = -55;   // below this for 3 s = No signal; also the floor for talk time (same rule as the firmware)
-const state = { live: false, level: MIN_DB, needle: MIN_DB, peak: MIN_DB, clip: false, silent: false, rate: 0, name: '', clips: 0,
-  bands: new Array(32).fill(0), lufsS: NaN, lufsI: NaN, talk: 0, session: 0 };
-let face = 'dial', faceFromBoard = false, peakHoldS = 1;   // the display announces its face and peak hold (C lines)
+const state = { live: false, muted: false, level: MIN_DB, needle: MIN_DB, peak: MIN_DB, peakS: MIN_DB, clip: false, silent: false,
+  rate: 0, name: '', clips: 0, lufsS: NaN, lufsI: NaN, talk: 0, session: 0 };
+let peakHoldS = 1;   // the display announces its Peak hold setting (C,peakhold)
 let peakAt = 0, clipUntil = 0, vu = MIN_DB, loudAt = 0, wasClip = false, sendPeak = MIN_DB;
-let audio = null, analyser = null, buf = null, bandAn = null, bandBuf = null, kAn = null, kBuf = null, demo = false, demoT = 0;
+let audio = null, analyser = null, buf = null, kAn = null, kBuf = null, demo = false, demoT = 0;
 let devs = [], currentId = '';
 let talkT = 0, sessionT = 0;
 
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-
-// ---------- the face pager: the preview slides like the display ----------
-let pageOff = 0, prevFace = null, drag = null;
-function setFace(f, animate = true) {
-  if (!DRAW[f] || f === face) { updateFaceUi(); return; }
-  const dir = Math.sign(ORDER.indexOf(f) - ORDER.indexOf(face)) || 1;
-  if (animate) { prevFace = face; pageOff = (drag ? pageOff : 0) + dir * W; } else { prevFace = null; pageOff = 0; }
-  face = f; store.set('face', f);
-  updateFaceUi();
-}
-function updateFaceUi() {
-  const i = ORDER.indexOf(face);
-  $('faceName').textContent = NAMES[face];
-  $('dots').innerHTML = ORDER.map((f) => `<i class="${f === face ? 'on' : ''}"></i>`).join('');
-  $('prev').disabled = faceFromBoard || i === 0; $('next').disabled = faceFromBoard || i === ORDER.length - 1;
-  $('dial').classList.toggle('locked', faceFromBoard);
-  $('faceNote').textContent = faceFromBoard ? 'Follows the display: swipe the display to change the face.' : 'Swipe the face, or the display itself once it is connected.';
-}
-$('prev').onclick = () => setFace(ORDER[ORDER.indexOf(face) - 1]);
-$('next').onclick = () => setFace(ORDER[ORDER.indexOf(face) + 1]);
-$('dial').addEventListener('keydown', (e) => { if (faceFromBoard) return; if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'ArrowRight') $('next').click(); });
-$('dial').addEventListener('pointerdown', (e) => {
-  if (faceFromBoard) return;
-  drag = { x: e.clientX, y: e.clientY, base: pageOff, t: performance.now(), lx: e.clientX, v: 0, on: false };
-  $('dial').setPointerCapture(e.pointerId);
-});
-$('dial').addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  const k = W / $('dial').getBoundingClientRect().width, dx = (e.clientX - drag.x) * k, now = performance.now();
-  if (!drag.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs((e.clientY - drag.y) * k)) drag.on = true;
-  drag.v = 0.6 * ((e.clientX - drag.lx) * k / Math.max(1, now - drag.t)) + 0.4 * drag.v; drag.lx = e.clientX; drag.t = now;
-  if (!drag.on) return;
-  const i = ORDER.indexOf(face); let raw = drag.base + dx;
-  if ((raw > 0 && i === 0) || (raw < 0 && i === ORDER.length - 1)) raw *= 0.3;   // rubber band at the ends
-  pageOff = Math.max(-W, Math.min(W, raw)); prevFace = null;
-});
-function endDrag() {
-  if (!drag) return;
-  const d = drag; drag = null;
-  if (!d.on) return;
-  const i = ORDER.indexOf(face);
-  const v = performance.now() - d.t > 80 ? 0 : d.v;
-  if (pageOff < 0 && i < ORDER.length - 1 && (pageOff < -W * 0.2 || v < -0.35)) { const off = pageOff; setFace(ORDER[i + 1], false); prevFace = ORDER[i]; pageOff = off + W; }
-  else if (pageOff > 0 && i > 0 && (pageOff > W * 0.2 || v > 0.35)) { const off = pageOff; setFace(ORDER[i - 1], false); prevFace = ORDER[i]; pageOff = off - W; }
-}
-$('dial').addEventListener('pointerup', endDrag);
-$('dial').addEventListener('pointercancel', endDrag);
 
 // ---------- microphone ----------
 async function startMic(deviceId) {
@@ -383,8 +244,6 @@ async function startMic(deviceId) {
     const src = ctx.createMediaStreamSource(stream);
     analyser = ctx.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
     src.connect(analyser);
-    bandAn = ctx.createAnalyser(); bandAn.fftSize = 4096; bandAn.smoothingTimeConstant = 0.5; bandBuf = new Float32Array(bandAn.frequencyBinCount);
-    src.connect(bandAn);
     // K-weighting (ITU-R BS.1770): high shelf +4 dB above ~1.7 kHz, then high-pass at ~38 Hz
     const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 1681.97; shelf.gain.value = 4.0;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38.14; hp.Q.value = 0.5;
@@ -429,11 +288,8 @@ $('demo').onclick = () => {
   if (demo) { state.rate = 48000; state.name = 'Demo signal'; }
 };
 
-const BAND_LO = 50, BAND_HI = 16000, NB = 32;
-const bandEdge = (i) => BAND_LO * Math.pow(BAND_HI / BAND_LO, i / NB);
-const toBand = (db) => Math.round(Math.max(0, Math.min(100, (db + 90) / 65 * 100)));   // −90 dB -> 0, −25 dB -> 100
-function measure(dt, wantBands) {
-  let rmsDb = MIN_DB, pkDb = MIN_DB, clipped = false, ms = 0, bands = null;
+function measure(dt) {
+  let rmsDb = MIN_DB, pkDb = MIN_DB, clipped = false, ms = 0;
   if (demo) {
     demoT += dt;
     // speech-like: syllables of ~0.2 s, phrases of ~3 s, an occasional shout that clips
@@ -442,10 +298,6 @@ function measure(dt, wantBands) {
     const amp = 0.18 * env * shout * (0.85 + Math.random() * 0.3);
     rmsDb = 20 * Math.log10(Math.max(amp, 1e-6)); pkDb = 20 * Math.log10(Math.max(amp * 1.9, 1e-6)); clipped = amp * 1.9 >= 0.98 * 0.5;
     ms = amp * amp;
-    if (wantBands) bands = Array.from({ length: NB }, (_, i) => {   // a voice's spectrum: body around 150–600 Hz, presence around 2.5 kHz
-      const f = Math.sqrt(bandEdge(i) * bandEdge(i + 1)), o = Math.log2(f / 350);
-      return toBand(rmsDb - 14 - 7 * Math.abs(o) * (o > 0 ? 1.1 : 2) + 9 * Math.exp(-2 * Math.log2(f / 2500) ** 2) + Math.random() * 4 - 2);
-    });
   } else if (analyser) {
     analyser.getFloatTimeDomainData(buf);
     let sum = 0, pk = 0;
@@ -454,18 +306,8 @@ function measure(dt, wantBands) {
     kAn.getFloatTimeDomainData(kBuf);
     for (let i = 0; i < kBuf.length; i++) ms += kBuf[i] * kBuf[i];
     ms /= kBuf.length;
-    if (wantBands) {
-      bandAn.getFloatFrequencyData(bandBuf);
-      const hz = audio.ctx.sampleRate / bandAn.fftSize;
-      bands = Array.from({ length: NB }, (_, i) => {
-        let lo = Math.ceil(bandEdge(i) / hz), hi = Math.floor(bandEdge(i + 1) / hz), m = -Infinity;
-        if (hi < lo) lo = hi = Math.round(Math.sqrt(bandEdge(i) * bandEdge(i + 1)) / hz);
-        for (let b = lo; b <= hi && b < bandBuf.length; b++) m = Math.max(m, bandBuf[b]);
-        return toBand(m);
-      });
-    }
   } else return false;
-  return { rmsDb, pkDb, clipped, ms, bands };
+  return { rmsDb, pkDb, clipped, ms };
 }
 
 // ---------- loudness (BS.1770-style, from the K-weighted signal; approximate: sampled per animation frame) ----------
@@ -519,21 +361,21 @@ async function readSerial() {
       while ((i = line.indexOf('\n')) >= 0) { onBoardLine(line.slice(0, i).replace(/\r$/, '')); line = line.slice(i + 1); }
     }
   } catch {}
-  writer = null; boardFw = ''; faceFromBoard = false; updateFaceUi(); $('vPerf').textContent = '–';
+  writer = null; boardFw = ''; $('vPerf').textContent = '–';
   $('connect').disabled = false; $('connect').textContent = 'Connect display';
   serialStatus('Display disconnected. Plug it back in and connect again.', false, true);
 }
-// Board -> PC lines. This page acts on what a browser can do: its own input (C,mic), the face shown, peak hold
-// and reset; it shows the board's speed (C,perf). Windows mute and volumes (C,mute / vol / outmute / outvol /
-// out) need the PC app; they are left unanswered here, so the display keeps those settings greyed.
+// Board -> PC lines. This page acts on what a browser can do: its own input (C,mic), peak hold and reset; it
+// shows the board's speed (C,perf). Windows mute and volumes (C,mute / vol / outmute / outvol / out) need the PC
+// app; they are left unanswered here, so the display keeps those settings greyed (docs/ENGINEERING.md §4).
+// Other lines (C,face, C,pc, C,authors) need no answer.
 function onBoardLine(l) {
   const f = l.split(',');
   if (f[0] !== 'C') return;
   if (f[1] === 'hello') {
     if (boardFw !== f[2]) { boardFw = f[2]; serialStatus(`Display connected, firmware ${boardFw}.`, true); sendInfo(performance.now(), true); }
-  } else if (f[1] === 'face' && DRAW[f[2]]) { faceFromBoard = true; setFace(f[2]); updateFaceUi(); }
-  else if (f[1] === 'peakhold') peakHoldS = Math.max(0, +f[2] || 0);
-  else if (f[1] === 'reset') { state.peak = MIN_DB; sendPeak = MIN_DB; state.clips = 0; }
+  } else if (f[1] === 'peakhold') peakHoldS = Math.max(0, +f[2] || 0);
+  else if (f[1] === 'reset') { state.peak = MIN_DB; state.peakS = MIN_DB; sendPeak = MIN_DB; state.clips = 0; }
   else if (f[1] === 'mic') { const { list } = boardInputs(), d = list[+f[2]]; if (d) startMic(d.deviceId); }
   else if (f[1] === 'perf') $('vPerf').textContent = f[2] === '-' ? 'idle' : `${f[4]} fps · draw ${f[2]} ms · send ${f[3]} ms`;
 }
@@ -559,12 +401,11 @@ function sendFrame(now) {
     const n = (v) => isNaN(v) ? '-' : Math.round(v * 10);
     if (state.live) send(`L,${n(state.lufsS)},${n(state.lufsI)},${Math.floor(talkT)},${Math.floor(sessionT)}`);
   }
-  if (now - lastSend < 50) return; lastSend = now;   // 20 frames a second
+  if (now - lastSend < 50) return; lastSend = now;   // 20 lines a second
   const name = (state.name || '').replace(/[,\r\n]/g, ' ').slice(0, 22);
   // peak = the highest peak since the previous line; the display holds it as its Peak hold setting says
   send(`S,${Math.round(state.level * 10)},${Math.round(sendPeak * 10)},${state.clip ? 1 : 0},0,${state.rate | 0},${name}`);
   sendPeak = MIN_DB;
-  if (face === 'bars') send(`F,${state.bands.length},${state.bands.join(',')}`);
 }
 $('connect').onclick = connectSerial;
 
@@ -572,15 +413,9 @@ $('connect').onclick = connectSerial;
 const ctx = $('dial').getContext('2d');
 ctx.scale(2, 2);   // 466 logical px on a 932 px canvas: sharp on high-density screens
 let last = performance.now(), lastLoud = 0, lastStats = 0;
-function drawPage(f, off) {
-  ctx.save();
-  ctx.translate(off, 0);
-  (DRAW[f] || drawDial)(ctx, state);
-  ctx.restore();
-}
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  const m = measure(dt, face === 'bars' || prevFace === 'bars');
+  const m = measure(dt);
   if (m) {
     state.live = true;
     // VU-like ballistics: fast attack, slower fall (this is the level the display gets)
@@ -594,25 +429,21 @@ function frame(now) {
     state.clip = now < clipUntil;
     if (state.clip && !wasClip) state.clips++;
     wasClip = state.clip;
-    if (m.bands) state.bands = m.bands;
     loudFeed(m.ms, dt);
     if (now - lastLoud >= 250) { lastLoud = now; loudUpdate(); }
     sessionT += dt;
     if (state.level > SILENT_DB) talkT += dt;
     state.talk = Math.floor(talkT); state.session = Math.floor(sessionT);
     if (state.level > SILENT_DB || !loudAt) loudAt = now;
-    state.silent = now - loudAt > 3000;
+    state.silent = now - loudAt > 3000;   // "Quiet", as the firmware (docs/ENGINEERING.md §9)
   } else { state.live = false; state.silent = false; loudAt = 0; state.level = MIN_DB; }
-  // the display's own easing of the needle (ui.h animate: attack 30 ms, release 80 ms)
-  const tl = state.live ? state.level : MIN_DB, tau = tl > state.needle ? 30 : 80;
-  state.needle += (tl - state.needle) * (1 - Math.exp(-dt * 1000 / tau));
-  // the page settles like the display's (tau 55 ms)
-  if (!drag || !drag.on) { pageOff *= Math.exp(-dt * 1000 / 55); if (Math.abs(pageOff) < 0.5) { pageOff = 0; prevFace = null; } }
+  // the display's own easing (ui.h animate): level attack 30 ms, release 80 ms; peak tick attack 30 ms, release 120 ms
+  const ease = (v, t, tau) => v + (t - v) * (1 - Math.exp(-dt * 1000 / tau));
+  const tl = state.live ? state.level : MIN_DB;
+  state.needle = ease(state.needle, tl, tl > state.needle ? 30 : 80);
+  state.peakS = ease(state.peakS, state.peak, state.peak > state.peakS ? 30 : 120);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, W);
-  const off = Math.round(pageOff), i = ORDER.indexOf(face);
-  drawPage(face, off);
-  const neighbour = prevFace || (off > 0 ? ORDER[i - 1] : off < 0 ? ORDER[i + 1] : null);
-  if (off !== 0 && neighbour) drawPage(neighbour, off > 0 ? off - W : off + W);
+  drawFace(ctx, state);
   if (now - lastStats > 100) {   // the text list, 10 times a second
     lastStats = now;
     if (state.live) {
@@ -622,14 +453,12 @@ function frame(now) {
       $('vTalk').textContent = `${fmtDur(state.talk)} of ${fmtDur(state.session)}`;
       $('vRate').textContent = state.rate ? `${state.rate} Hz` : '–';
       $('vDev').textContent = state.name || '–';
-      $('vSig').textContent = state.silent ? 'No signal (silent 3 s or more)' : 'Present';
+      $('vSig').textContent = state.silent ? 'Quiet (below −55 dBFS for 3 s or more)' : 'Sound';
     } else for (const id of ['vLevel', 'vPeak', 'vLufs', 'vTalk', 'vRate', 'vDev', 'vSig']) $(id).textContent = '–';
   }
   sendFrame(now);
   requestAnimationFrame(frame);
 }
-{ const f = store.get('face'); if (DRAW[f]) face = f; }
-updateFaceUi();
 Promise.all(Object.values(F).map((f) => document.fonts.load(f))).catch(() => {}).finally(() => requestAnimationFrame(frame));
 </script>
 </body>
