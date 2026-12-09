@@ -1,6 +1,6 @@
 # mic-display: contributor guide
 
-A round 1.75" display that clips onto a microphone arm and shows the PC microphone's live state: Live or Muted, the level ring, the level in dB, loudness in LUFS, clips and the time, on one face with no menus (firmware 0.4.0). Engineering project at LAB University of Applied Sciences (Engineering Curiosity), started 2026-11-14 by Kalev Soininen and Eino Laakso.
+A round 1.75" display that clips onto a microphone arm and shows the PC microphone's live state: Live or Muted, the level ring, the level in dB, loudness in LUFS, clips and the time, on one face with no menus (firmware 0.4.1). Engineering project at LAB University of Applied Sciences (Engineering Curiosity), started 2026-11-14 by Kalev Soininen and Eino Laakso.
 
 This file is the entry point for everyone who works on the repository, people and coding tools alike (`CLAUDE.md` only imports it, so tools that look for either file find the same text). The project front page is `README.md`; the engineering write-up is `docs/ENGINEERING.md`. Everything known about the project is in this repository.
 
@@ -35,9 +35,9 @@ When the two disagree on something on Eino's arm, Eino's call stands. Every chan
 - Repository on GitHub (KalevSensei/mic-display), public since 2026-11-22; open source since 2026-12-09 (MIT for software, CC BY 4.0 for CAD and documents, `LICENSE`, `NOTICE.md`). Everything committed is world-readable: rule 5 below matters.
 - Display holder: D01/D02 (first design) did not fit the board, because the glass is glued to Waveshare's case; **D03** (`cad/source/md_display_b.py`, a snap-in cup round the whole case, same MI-1 joint) replaces them. D03 printed 2026-12-08 on JHC printer 2 (Prusa MK3S, 0.4 nozzle, `cad/print/D03_display_back_waveshare_case_MK3S_04_PETG.gcode`, 1 h 03 min). Checks: `cad/checks/d03_fit_check.json`.
 - Clamp for Eino's arm: A10–A12 (31 CAD fit checks, printed, fitted first time); Eino's redesign A20–A22 (+ P15 knob) printed 2026-12-04, carrying the same MI-1 rail, so D03 slides on unchanged.
-- Board (Waveshare ESP32-S3-Touch-AMOLED-1.75): firmware **0.4.0** flashed 2026-12-09: one face (Live/Muted, level ring, dB or "Quiet", LUFS, clips, time), no touch menu (the 0.3.x settings app is removed), the picture turned in software (USB-C down), frame pipeline 51–59 fps (measured on 0.3.0; 0.2.0 managed at most 25).
+- Board (Waveshare ESP32-S3-Touch-AMOLED-1.75): firmware **0.4.1** flashed 2026-12-09: a 2 s start-up screen with the authors, then one face (Live/Muted, level ring, dB or "Quiet", LUFS, clips, time); no touch menu and no settings stored in flash (the 0.3.x settings app is removed from the code; a touch only wakes a sleeping screen), the picture turned in software (USB-C down), frame pipeline 51–59 fps (measured on 0.3.0; 0.2.0 managed at most 25).
 - Windows PC app (`pcapp/`, `md app`): measures the microphone and feeds the display; still answers the 0.3.x setting commands (22/22 end-to-end checks on Kalev's laptop, commands simulated over the protocol). Still to see: a second output device, a restart with Start with Windows on (plan M03c). One-file installer for Eino's PC: MD-005.
-- Hardware (`docs/PARTS.md` > Shopping list): not bought yet; buy as designed.
+- Hardware for the A20–A22 clamp: nothing to buy; Kalev has from JHC an M6×20 and an M6×25 socket head screw, an M6 washer and two M6 nyloc nuts (`docs/HARDWARE_A20.md`). Visual assembly guide: `docs/assembly/index.html`.
 - Next: D03 on Eino's printed A22 and photographed for the report; hardware and fitting on Eino's arm (M06); PC app installer (MD-005); hand-over (M07).
 
 ## Environment (Windows and macOS, always current)

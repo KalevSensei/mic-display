@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MIT
 // Engineering notes: docs/ENGINEERING.md
 //
-// Renders the face (in each state) and every settings screen with the firmware's own drawing code (firmware/mic_display/ui.h),
+// Renders the face (in each state) and the start-up screen with the firmware's own drawing code (firmware/mic_display/ui.h),
 // compiled on the PC. Writes one 466 x 466 PPM per screen into the folder given as the first argument, plus
 // list.txt (file name and caption per line). firmware/tools/previews.py builds this, runs it and makes the PNGs.
 #include <stdio.h>
@@ -17,12 +17,10 @@ static FILE *listFile;
 static const char *outDir;
 
 static bool panelView = false;   // false: drawn as the user sees it (upright); true: as the panel receives it
-static void shot(const char *file, const char *caption, uint32_t now, bool keepPage = false) {
+static void shot(const char *file, const char *caption, uint32_t now) {
   uint8_t userRot = set.rot;
   if (!panelView) set.rot = 0;
-  float off = pageOff; bool pg = paging;
   settle(now);   // the level, peak and page at rest on the values fed in
-  if (keepPage) { pageOff = off; paging = pg; }
   render(now);
   set.rot = userRot;
   char path[512];
@@ -55,15 +53,11 @@ static void pcApp(uint32_t now) {
   feed("P,0,62,0,3,Yeti Stereo Microphone,Webcam C920,Realtek Mic Array", now);
   feed("O,0,38,1,2,Realtek Speakers,Headphones (Yeti Stereo Microphone)", now);
 }
-static void pageOnly(uint32_t now) {   // the companion page answers only what a browser can: its own input choice
-  feed("H,Companion page,2", now);
-  feed("P,-,-,0,3,Yeti Stereo Microphone,Webcam C920,Realtek Mic Array", now);
-}
 static void reset() {
-  pin = PcSide(); pout = PcSide(); clientAt = 0; client[0] = 0;
+  pin = PcSide(); clientAt = 0; client[0] = 0;
   lastFrame = 0; loudAt = 0; heldPeak = MIN_DB; clip = 0; clipCount = 0; level = MIN_DB;
-  loudnessAt = 0; clockValid = false; inSettings = false; pressed = Z_NONE; resetDoneAt = 0;
-  pageOff = 0; paging = false; animAt = 0; ROT = 1;
+  loudnessAt = 0; clockValid = false;
+  animAt = 0; ROT = 1; splashDone = true;
   set = Settings();
 }
 
@@ -96,40 +90,10 @@ int main(int argc, char **argv) {
   shot("f7_panel_view", "What the panel receives (USB down: turned 90 degrees)", T);
   panelView = false;
 
-  // ---- settings app: tap a face to open; swipe left/right between settings; Done / swipe down / 10 s closes
-  static const char *const SF[IT_COUNT] = {"s01_mic_mute", "s02_input_device", "s03_input_volume", "s04_output_device", "s05_pc_volume",
-                                           "s06_output_mute", "s07_brightness", "s08_orientation", "s09_screen_sleep", "s10_peak_hold", "s11_reset", "s12_about"};
-  for (int it = 0; it < IT_COUNT; it++) {
-    bool pc = it <= IT_OUT_MUTE || it == IT_ABOUT;
-    char file[64], cap[96];
-    reset(); speech(T); pcApp(T); clipCount = 4; heldPeak = -3.2f;
-    inSettings = true; item = it;
-    snprintf(file, sizeof file, "%s%s", SF[it], pc ? "_pc_app" : "");
-    snprintf(cap, sizeof cap, "%d · %s%s", it + 1, TITLE[it], pc ? " · PC app connected" : "");
-    shot(file, cap, T);
-    if (it == IT_MIC_VOL) {
-      pageOff = 150; paging = true;
-      shot("s03_swipe_back", "Settings · swiping back to Input device", T, true);
-      pageOff = 0; paging = false;
-    }
-    if (it == IT_MIC_MUTE || it == IT_OUT_MUTE) {
-      (it == IT_MIC_MUTE ? pin : pout).mute = 1;
-      snprintf(file, sizeof file, "%s_pc_app_muted", SF[it]);
-      snprintf(cap, sizeof cap, "%d · %s · muted", it + 1, TITLE[it]);
-      shot(file, cap, T);
-    }
-    if (pc) {
-      reset(); speech(T); pageOnly(T);
-      inSettings = true; item = it;
-      snprintf(file, sizeof file, "%s_no_pc_app", SF[it]);
-      snprintf(cap, sizeof cap, "%d · %s · companion page only", it + 1, TITLE[it]);
-      shot(file, cap, T);
-    }
-    if (it == IT_RESET) {
-      resetDoneAt = T - 300; heldPeak = MIN_DB; clipCount = 0;
-      shot("s11_reset_cleared", "11 · Reset · just cleared", T);
-    }
-  }
+  // ---- start-up screen
+  reset(); splashDone = false; bootAt = T - 500;
+  shot("f0_startup", "Start-up screen (2 s)", T);
+
   fclose(listFile);
   return 0;
 }

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT
 # Engineering notes: docs/ENGINEERING.md
 #
-"""Render docs/previews/settings/: the face in each state and every settings screen, drawn by the firmware's own code.
+"""Render docs/previews/settings/: the face in each state and the start-up screen, drawn by the firmware's own code.
 
 firmware/mic_display/ui.h holds all the drawing; firmware/tools/preview/preview.cpp feeds it example
 lines (the same lines the PC sends) and writes one picture per screen. This script compiles that on the PC
@@ -67,7 +67,7 @@ def sheet(images, font_dir):
         f_head = ImageFont.truetype(os.path.join(font_dir, "Inter-SemiBold.ttf"), 30)
     except OSError:
         f_cap = f_head = ImageFont.load_default()
-    d.text((pad, pad - 6), "Mic Stand Audio Display: the face and the settings app, as drawn by the firmware (shell lip shaded)", font=f_head, fill=(255, 255, 255))
+    d.text((pad, pad - 6), "Mic Stand Audio Display: the face and the start-up screen, as drawn by the firmware (shell lip shaded)", font=f_head, fill=(255, 255, 255))
     # the printed shell: a lip over the glass outside the 424 px window
     lip = Image.new("RGBA", (tile, tile), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lip)

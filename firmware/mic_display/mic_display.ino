@@ -6,12 +6,11 @@
 //
 // Board: Waveshare ESP32-S3-Touch-AMOLED-1.75 (466 x 466 round AMOLED, CO5300 over QSPI,
 // CST9217 capacitive touch on I2C).
-// Shows only what the PC can read (no sensors on the mic). One face (0.4.0): Live/Muted, the level
-// ring, the level in dB or "Quiet", loudness, clips, the time. A tap opens the settings app (pages follow the
-// finger; Done, a swipe down or 10 s without touch goes back). The picture is turned in software so it stands
-// upright with the USB-C cable leaving at the bottom (Settings > Orientation changes it).
-// This file is the hardware: screen, touch, USB serial, flash, and the frame pipeline. Everything drawn and
-// every gesture is in ui.h, which firmware/tools/previews.py also compiles on the PC to render
+// Shows only what the PC can read (no sensors on the mic). One face, no menus (0.4.1): Live/Muted, the
+// level ring, the level in dB or "Quiet", loudness, clips, the time; a 2 s start-up screen with the authors.
+// The picture is turned in software so it stands upright with the USB-C cable leaving at the bottom.
+// This file is the hardware: screen, touch, USB serial and the frame pipeline. Everything drawn and
+// every touch is in ui.h, which firmware/tools/previews.py also compiles on the PC to render
 // docs/previews/settings/.
 //
 // Frame pipeline. Design note (docs/ENGINEERING.md §2): in 0.2.0 we drew the whole 466 x 466 picture into
@@ -61,7 +60,6 @@
 
 #include <Arduino_GFX_Library.h>
 #include <Wire.h>
-#include <Preferences.h>
 #include <esp_heap_caps.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
@@ -125,28 +123,6 @@ void pushTask(void *) {   // the only user of the display bus once the loop runs
   }
 }
 
-// ---- settings saved in flash (NVS), survive unplugging ----
-Preferences prefs;
-void loadSettings() {
-  prefs.begin("micdisp", true);
-  md::set.brightness = prefs.getUChar("bright", 80);
-  md::set.sleepIdx = prefs.getUChar("sleep", 2);
-  md::set.peakIdx = prefs.getUChar("peak", 1);
-  md::set.rot = prefs.getUChar("rot", 1);   // 1 = USB-C down, as D03 holds it on the arm (docs/ENGINEERING.md §10)
-  prefs.end();
-  if (md::set.brightness < 10 || md::set.brightness > 100) md::set.brightness = 80;
-  if (md::set.sleepIdx > 3) md::set.sleepIdx = 2;
-  if (md::set.peakIdx > 2) md::set.peakIdx = 1;
-  if (md::set.rot > 3) md::set.rot = 1;
-}
-void saveSettings() {   // only writes what changed (Preferences skips equal values)
-  prefs.begin("micdisp", false);
-  prefs.putUChar("bright", md::set.brightness);
-  prefs.putUChar("sleep", md::set.sleepIdx);
-  prefs.putUChar("peak", md::set.peakIdx);
-  prefs.putUChar("rot", md::set.rot);
-  prefs.end();
-}
 uint8_t panelLevel(uint8_t pct) { return pct ? (uint8_t)(pct * 255 / 100) : 0; }   // 0 = screen off (asleep); 10..100 % of 0..255
 void setBrightness(uint8_t pct) {   // queued, so only the push task touches the display bus
   Job j = {};
@@ -173,7 +149,6 @@ void setup() {
   Serial.begin(115200);
   if (!panel->begin(MD_QSPI_HZ)) Serial.println("display init failed");
   panel->fillScreen(RGB565_BLACK);
-  loadSettings();
   panel->setBrightness(panelLevel(md::set.brightness));
   for (int b = 0; b < 2; b++) {
     band[b] = (uint16_t *)heap_caps_malloc(LCD_WIDTH * STRIP_H * 2, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -189,11 +164,10 @@ void setup() {
     touch.setMirrorXY(true, true);
     pinMode(TP_INT, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(TP_INT), onTouchIrq, FALLING);
-  } else Serial.println("touch init failed: the face still works, the settings app cannot open");
+  } else Serial.println("touch init failed: the face still works, touch cannot wake a sleeping screen");
   xTaskCreatePinnedToCore(pushTask, "push", 4096, nullptr, 2, nullptr, 0);   // core 0 is free: no Wi-Fi in use
   md::sendLine = sendLine;
   md::onBrightness = setBrightness;
-  md::onSave = saveSettings;
   md::begin(millis());
 }
 

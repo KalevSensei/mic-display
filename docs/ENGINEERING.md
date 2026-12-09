@@ -174,7 +174,7 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 
 **Root cause.** We had designed the display like a watch, a small computer with its own apps, when its real job is one glanceable answer: is my microphone live, and is the level right.
 
-**Solution (firmware 0.4.0).** One face with only the essentials (Live or Muted, level ring with peak tick, dB or "Quiet", LUFS, clips, time) and no touch menu: a tap does nothing. Its options are fixed in the firmware. The board's protocol shrank to the lines it still needs (`C,hello`, `C,face`, `C,authors`, `C,perf`); the PC app keeps answering the 0.3.x setting commands, so nothing on the PC side was lost. The companion page was rewritten to draw exactly the same single face.
+**Solution (firmware 0.4.0, finished in 0.4.1).** One face with only the essentials (Live or Muted, level ring with peak tick, dB or "Quiet", LUFS, clips, time) and no touch menu. 0.4.0 still opened the old settings pages on a tap; testing it on the real device the same day showed the pages got in the way, so 0.4.1 removed the settings app from the code altogether (about 350 lines), together with the settings stored in flash: brightness, screen sleep (15 min), peak hold (1 s) and orientation (USB-C down) are now fixed values in `ui.h`, and a touch only wakes a sleeping screen. The authors moved from the About page to a 2 s start-up screen. The board's protocol shrank to the lines it still needs (`C,hello`, `C,face`, `C,authors`, `C,perf`); the PC app keeps answering the 0.3.x setting commands, so nothing on the PC side was lost. The companion page was rewritten to draw exactly the same single face.
 
 **In the code.** `firmware/mic_display/ui.h`: `drawFace`; `companion/index.html`: `drawFace`; `docs/PROTOCOL.md` (Board to PC).
 
@@ -195,7 +195,7 @@ We first estimated 40–60 frames a second. The board reports its real speed eve
 | PC app load | 0.11 CPU s per s, 109 MB | §4 |
 | CAD fit checks: clamp A10–A12 / D03 / MI-1 kit | 31 / 31, 16 / 16, correct part passes and both faulty parts fail | §6, §7 |
 | D03 print (MK3S 0.4, PETG) | 1 h 03 min, 11.07 g | §8 |
-| Firmware 0.4.0 size | 655,106 bytes of 3 MB program space (20 %) | build, 2026-12-09 |
+| Firmware 0.4.1 size | 622,592 bytes written (20 % of 3 MB program space) | flash, 2026-12-09 |
 
 ## What we learned
 

@@ -2,7 +2,7 @@
 
 Mic Stand Audio Display · Kalev Soininen, Eino Laakso · LAB University of Applied Sciences, 2026 · CC BY 4.0
 
-Version 2 (2026-11-15; current as of firmware 0.4.0, 2026-12-09). One USB cable; the board shows up on the PC as a USB serial port. 115200 baud, plain text,
+Version 2 (2026-11-15; current as of firmware 0.4.1, 2026-12-09). One USB cable; the board shows up on the PC as a USB serial port. 115200 baud, plain text,
 one message per line, ending in `\n` (a `\r` before it is ignored). Fields are separated by commas, so no field
 may contain a comma (senders replace commas in device names with spaces). `-` in a field means "unknown or not
 available". Lines the receiver does not know are ignored, so either side can be newer than the other.
@@ -51,7 +51,7 @@ working. (In 0.3.x the board changed its own screen at once and took the PC's ne
 
 | Line | Meaning | Sent | Companion page | PC app (MD-002) |
 |---|---|---|---|---|
-| `C,hello,<firmware>` | The board is here, firmware version (now `0.4.0`). | at start-up, when the `S` stream starts, every 5 s | answers with `H`, `P`, `T` | same, plus `O` |
+| `C,hello,<firmware>` | The board is here, firmware version (now `0.4.1`). | at start-up, when the `S` stream starts, every 5 s | answers with `H`, `P`, `T` | same, plus `O` |
 | `C,face,<id>` | The face on screen. Since 0.4.0 there is one face and the id is always `main` (0.3.x had eight faces and a frequency-band `F` line for one of them; both are gone). | with every hello | ignore (the page always draws the one face) | ignore |
 | `C,authors,<names>` | Who made the firmware: `Kalev Soininen & Eino Laakso` (new in 0.4.0). | once at start-up | ignore | ignore |
 | `C,peakhold,<s>` (0.3.x settings app; not sent since 0.4.0) | The board's Peak hold setting: 0 (off: momentary peak), 1 or 3 s. | with every hello and on change | uses the same hold on its own preview | ignore |
