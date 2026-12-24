@@ -10,7 +10,7 @@ This file is the entry point for everyone who works on the repository, people an
 - **Run the companion page**: `md companion`, then Chrome or Edge.
 - **Run the PC app** (feeds the display and controls Windows mute, devices and volumes): `md app` (Windows; tray icon, no window; close the companion page first, only one program can hold the port). Plan M03c in `docs/records/PLAN.md`.
 - **The joint MI-1 between the display holder and a stand-side piece**: `cad/interface/README.md`. Every stand-side piece passes `md mi1 check PART.step` (exported in the MI-1 frame) before it is printed; commit `cad/checks/mi1_check_*.json` with the part.
-- **The completion report**: `report/`, built from `report/REPORT.md` (English) and `report/REPORT_FI.md` (Finnish, builder option `--lang fi`; keep both in step); facts and sources in `report/FACTS.md`.
+- **The completion report**: `report/`, built from `report/REPORT.md` (English), `report/REPORT_FI.md` (Finnish, builder option `--lang fi`) and `report/REPORT_ET.md` (Estonian, `--lang et`); keep all three in step; facts and sources in `report/FACTS.md`.
 - **Fit the clamp on Eino's arm**: plan M06 "Steps" in `docs/records/PLAN.md`, drawings in `cad/drawings/`.
 - **What went wrong and how it was solved**: `docs/ENGINEERING.md`.
 
